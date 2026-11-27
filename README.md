@@ -13,12 +13,16 @@ All house fixtures are daisy-chained on Port A.
 flowchart TB
     subgraph net["🌐 Local network · 192.168.1.0/24"]
         direction LR
-        ctrl(["🎛️ Lighting controller<br/>console / show PC"])
+        ctrl(["🧠 House-lights controller<br/>ub5_bridge.py · Pi / PC"])
+        console(["🎛️ Show console<br/>optional"])
         sw{{"🔀 Network switch"}}
-        ctrl -- "sACN · universe 1" --> sw
+        ctrl <-->|"sACN: universe 2 in<br/>universe 1 out"| sw
+        console -.->|"sACN · universe 1"| sw
     end
 
-    node[["<b>PKnight CR041R MK II</b><br/>sACN ⇄ DMX node<br/>192.168.1.80<br/>───────────<br/>A: OUT · universe 1<br/>B: reserved · C/D: unused"]]
+    ub5[/"🎚️ LTech UB5 wall panel<br/>scene keys A–D"/]
+
+    node[["<b>PKnight CR041R MK II</b><br/>sACN ⇄ DMX node<br/>192.168.1.80<br/>───────────<br/>A: OUT · universe 1<br/>B: IN · universe 2<br/>C/D: unused"]]
 
     subgraph u1["💡 Universe 1 · DMX daisy chain"]
         direction TB
@@ -37,16 +41,21 @@ flowchart TB
         pars -- DMX --> spiders
     end
 
-    net == "Ethernet · PoE" ==> node
+    net <==>|"Ethernet · PoE"| node
+    ub5 -- "DMX512 → Port B" --> node
     node == "Port A · DMX512" ==> u1
 
     classDef ctrlC fill:#1e3a8a,stroke:#93c5fd,stroke-width:2px,color:#ffffff
+    classDef consoleC fill:#1e3a8a,stroke:#93c5fd,stroke-width:2px,stroke-dasharray:5 3,color:#ffffff
     classDef swC fill:#334155,stroke:#94a3b8,stroke-width:2px,color:#ffffff
+    classDef ub5C fill:#111827,stroke:#a855f7,stroke-width:3px,color:#ffffff
     classDef nodeC fill:#f59e0b,stroke:#92400e,stroke-width:3px,color:#1c1917
     classDef parC fill:#fde68a,stroke:#b45309,stroke-width:2px,color:#1c1917
     classDef spiderC fill:#ddd6fe,stroke:#6d28d9,stroke-width:2px,color:#1c1917
     class ctrl ctrlC
+    class console consoleC
     class sw swC
+    class ub5 ub5C
     class node nodeC
     class par1,par2 parC
     class sp1,sp2 spiderC
@@ -56,17 +65,28 @@ flowchart TB
     style pars fill:#fde68a33,stroke:#b45309
     style spiders fill:#ddd6fe33,stroke:#6d28d9
 
-    linkStyle 0 stroke:#3b82f6,stroke-width:2px
-    linkStyle 1,2,3 stroke:#d97706,stroke-width:2px
-    linkStyle 4 stroke:#3b82f6,stroke-width:3px
-    linkStyle 5 stroke:#d97706,stroke-width:3px
+    %% links, in definition order:
+    %% 0 ctrl<->sw  1 console->sw  2 par1->par2  3 sp1->sp2  4 pars->spiders
+    %% 5 net<->node  6 ub5->node  7 node->u1
+    linkStyle 0,1 stroke:#3b82f6,stroke-width:2px
+    linkStyle 2,3,4 stroke:#d97706,stroke-width:2px
+    linkStyle 5 stroke:#3b82f6,stroke-width:3px
+    linkStyle 6 stroke:#a855f7,stroke-width:3px
+    linkStyle 7 stroke:#d97706,stroke-width:3px
 ```
+
+Pressing a scene key on the UB5 sends DMX into Port B, which the node publishes
+on sACN universe 2. The house-lights controller ([ub5_bridge.py](ub5_bridge.py))
+recognizes the key and renders the matching preset on universe 1, which Port A
+sends to the fixtures. A show console can also send universe 1; Port A merges
+the two (LTP).
 
 ### Universes
 
-| sACN universe | Node port | Direction | Feeds               |
-|---------------|-----------|-----------|---------------------|
-| 1             | A         | Out       | House fixtures (below) |
+| sACN universe | Node port | Direction | Carries                                         |
+|---------------|-----------|-----------|-------------------------------------------------|
+| 1             | A         | Out       | House fixtures (below), from the controller / console |
+| 2             | B         | In        | UB5 wall panel output, read by the controller   |
 
 ### DMX patch (universe 1)
 
@@ -80,7 +100,7 @@ flowchart TB
 ## Devices
 
 * 1× [PKnight CR041R MK II](#pknight-cr041r-mk-ii): 4-port sACN/Art-Net ⇄ DMX node
-* 1× [LTech UB5 RGBWY Wall Panel](#ltech-ub5-rgbwy-wall-panel): wall controller (not in use yet)
+* 1× [LTech UB5 RGBWY Wall Panel](#ltech-ub5-rgbwy-wall-panel): wall panel; scene keys A–D pick presets
 * 2× [Betopper LPC120 120W RGBW Par](#betopper-lpc120-120w-rgbw-par)
 * 2× [Betopper LM30A 8x3W RGBW Mini Spider Moving Head](#betopper-lm30a-8x3w-rgbw-mini-spider-moving-head)
 
@@ -100,14 +120,47 @@ the sACN protocol.
 | Port | Direction | Protocol | Universe | Merge | Rate | Use            |
 |------|-----------|----------|----------|-------|------|----------------|
 | A    | Out       | sACN     | 1        | LTP   | 40   | House fixtures |
-| B    | In        | sACN     | 2        | –     | –    | Reserved       |
+| B    | In        | sACN     | 2        | –     | –    | UB5 wall panel |
 | C    | –         | –        | –        | –     | –    | Unused         |
 | D    | –         | –        | –        | –     | –    | Unused         |
 
 
 ### LTech UB5 RGBWY Wall Panel
 
-Not in use yet. Its DMX output into Port B is still being investigated.
+<img src="images/ltech-ub5.png" alt="LTech UB5 wall panel" width="300">
+
+Touch wall panel with a DMX512 output, wired into CR041R Port B. It runs on
+12–24 V DC from screw terminals.
+
+| Control (top to bottom)  | Function                                     |
+|--------------------------|----------------------------------------------|
+| 1 2 3 4 (ZONE)           | Select which zone(s) the wheel and slider change |
+| Icon keys                | Built-in effect modes, RGB and white modes   |
+| Color wheel + ⏻         | Pick a color; center button turns the panel on/off |
+| Slider                   | Color temperature / brightness              |
+| A B C D (SCENE)          | Recall a stored scene                        |
+
+**DMX output:** 5 channels per zone (R, G, B, W, Y). Zones 1–4 make a
+20-channel block (zone 1 = ch 1–5 … zone 4 = ch 16–20), and the panel repeats
+that block across the whole universe. Changes fade smoothly over about 1–2 s.
+"Off" sends all zeros.
+
+**Scene keys → presets** (via [ub5_bridge.py](ub5_bridge.py)):
+
+| Key | Preset               | Lights                                          |
+|-----|----------------------|-------------------------------------------------|
+| A   | House lights, bright | PARs warm white, full; spiders off              |
+| B   | House lights, medium | PARs warm white, ~55%; spiders off              |
+| C   | House lights, dim    | PARs warm white, ~20%; spiders off              |
+| D   | Stage show           | PARs color-cycle; spiders sweep and chase      |
+| ⏻ off | Off                | Blackout                                        |
+
+The panel sends the colors of the stored scene, not the key itself. The
+controller recognizes each key by those colors, learned once with
+`uv run ub5_bridge.py --bind <IP> --learn` and saved in
+[ub5_presets.json](ub5_presets.json). Each key must hold a different scene.
+Re-run `--learn` if the scenes are changed in the LTECH app. The color wheel
+and zone keys don't change the presets.
 
 ### Betopper LPC120 120W RGBW Par
 
