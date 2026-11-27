@@ -155,10 +155,20 @@ that block across the whole universe. Changes fade smoothly over about 1–2 s.
 | D   | Stage show             | PARs built-in color jump; spiders sweep and strobe |
 | ⏻ off | Off                  | Blackout                                        |
 
-In house mode (A–C), the PARs follow the color wheel and slider live. The wheel
-sets an RGBW color, and the slider picks the nearest of the 7 High CRI color
-temperatures. Turning the panel on into anything other than a scene comes up in
-house warm (A). PAR 1 follows zone 1 and PAR 2 follows zone 2.
+In house mode (A–C), the PARs follow the color wheel and slider live:
+
+* **Slider:** brightness. The panel's slider moves the balance between its W and
+  Y channels (their total stays the same). The all-Y end, where the scenes are
+  stored, is full brightness.
+* **Wheel:** color. A change to R/G/B away from the scene's stored values shows
+  that color, dimmed by the slider.
+
+At full brightness the PARs use real High CRI. High CRI can't be dimmed, so when
+dimmed they switch to an RGBW mix that imitates the same color temperature
+(`PAR_CT_RGBW` in the script). Tune a mix with
+`uv run ub5_bridge.py --bind <IP> --dest <node IP> --compare STEP [--mix R,G,B,W]`,
+which puts High CRI on PAR 1 and the mix on PAR 2. Turning the panel on into
+anything other than a scene comes up in house warm (A) at the slider's brightness. PAR 1 follows zone 1 and PAR 2 follows zone 2.
 Pressing the scene key again returns to its preset white. High CRI mode can't be
 dimmed, so house whites are always at full brightness.
 

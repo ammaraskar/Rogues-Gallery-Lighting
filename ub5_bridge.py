@@ -77,9 +77,25 @@ PAR_CT_STEPS = 7
 PAR_CT_STEP_WIDTH = 37
 SPIDER_PARK_TILT = 128  # where spiders rest when not in use (~67°)
 
-# In house mode (keys A-C) each PAR follows one UB5 zone's colour wheel / slider.
-# Panel channels per zone: R G B, cool white (W), warm white (Y).
-PAR_ZONES = {1: 1, 9: 2}   # PAR address -> UB5 zone
+# High CRI can't be dimmed, so when the slider turns a house white down we switch to
+# an RGBW mix that imitates that colour-temperature step, scaled down.
+# Index 0 = step 1 (warmest) ... 6 = step 7. Tune by eye with --compare.
+PAR_CT_RGBW = [
+    (255, 95, 0, 110),
+    (213, 79, 3, 134),
+    (170, 63, 5, 158),
+    (128, 48, 8, 183),
+    (85, 32, 10, 207),
+    (43, 16, 13, 231),
+    (0, 0, 15, 255),
+]
+
+# In house mode (keys A-C) each PAR follows one UB5 zone. Per zone the panel sends
+# R G B (set by the colour wheel) and two whites, W and Y. The bottom slider moves
+# the balance between W and Y (their total stays the same); we use it as brightness.
+PAR_ZONES = {1: 1, 9: 2}       # PAR address -> UB5 zone
+SLIDER_Y_IS_BRIGHT = True      # all-Y end of the slider = full (the scenes are stored there)
+HOUSE_MIN_LEVEL = 0.03         # slider at the dim end: this fraction of full, not off
 
 KEY_NAMES = {1: "A", 2: "B", 3: "C", 4: "D"}   # UB5 scene key for each preset
 HOUSE_CT = {1: 1, 2: 4, 3: 7}   # High CRI colour-temperature step for presets 1-3 (keys A-C)
@@ -120,16 +136,33 @@ def par_cri(frame, address, step):
         put(frame, address, offset, value)
 
 
-def par_follow_panel(frame, address, zone):
-    """Drive a PAR from one UB5 zone: r, g, b, w (cool white), y (warm white)."""
+def slider_level(w, y):
+    """House brightness (HOUSE_MIN_LEVEL..1) from a zone's W/Y balance."""
+    if w + y == 0:
+        return 1.0
+    position = (y if SLIDER_Y_IS_BRIGHT else w) / (w + y)
+    return HOUSE_MIN_LEVEL + (1 - HOUSE_MIN_LEVEL) * position
+
+
+def par_house(frame, address, ct_step, zone=None, base=None):
+    """A PAR in house mode.
+
+    zone: the UB5 zone now (r, g, b, w, y), or None for the plain preset white.
+    base: the zone when the preset started; if the wheel has moved R/G/B away from
+          it, show the wheel's colour. None = ignore the wheel (just after power-on).
+    """
+    if zone is None:
+        par_cri(frame, address, ct_step)
+        return
     r, g, b, w, y = zone
-    if r or g or b:                     # colour wheel: direct RGBW
-        par_rgbw(frame, address, r, g, b, w)
-    elif w or y:                        # slider: whites only -> nearest High CRI step
-        cool = w / (w + y)
-        par_cri(frame, address, 1 + round(cool * (PAR_CT_STEPS - 1)))
-    else:                               # zone turned all the way down
-        par_rgbw(frame, address, 0, 0, 0, level=0)
+    level = slider_level(w, y)
+    wheel = base is not None and any(abs(a - c) > MATCH_TOLERANCE for a, c in zip(zone[:3], base[:3]))
+    if wheel:
+        par_rgbw(frame, address, r, g, b, 0, level=255 * level)
+    elif level >= 0.999:
+        par_cri(frame, address, ct_step)            # full brightness: the real thing
+    else:
+        par_rgbw(frame, address, *PAR_CT_RGBW[ct_step - 1], level=255 * level)
 
 
 def spider(frame, address, tilt1=SPIDER_PARK_TILT, tilt2=SPIDER_PARK_TILT, dimmer=0,
@@ -148,11 +181,12 @@ def spider(frame, address, tilt1=SPIDER_PARK_TILT, tilt2=SPIDER_PARK_TILT, dimme
 # ----------------------------------------------------------------- presets ---
 
 
-# Each preset renders a frame from (t = seconds since it started, panel = the UB5's
-# settled 20-channel block if the user has changed the colour, else None).
+# Each preset renders a frame from t (seconds since it started) and the controller
+# state: state["panel"] = the UB5's 20-channel block to follow in house mode (None =
+# plain preset), state["base"] = the panel block when the preset started.
 
 
-def preset_off(t, panel=None):
+def preset_off(t, state=None):
     frame = blank()
     for address in SPIDERS:
         spider(frame, address)          # dark, parked
@@ -160,19 +194,20 @@ def preset_off(t, panel=None):
 
 
 def preset_house(ct_step):
-    def render(t, panel=None):
+    def render(t, state=None):
         frame = preset_off(t)
+        panel = state.get("panel") if state else None
+        base = state.get("base") if state else None
         for address in PARS:
-            if panel is None:
-                par_cri(frame, address, ct_step)
-            else:
-                z = PAR_ZONES[address] - 1
-                par_follow_panel(frame, address, panel[z * 5:z * 5 + 5])
+            z = (PAR_ZONES[address] - 1) * 5
+            par_house(frame, address, ct_step,
+                      zone=None if panel is None else panel[z:z + 5],
+                      base=None if base is None else base[z:z + 5])
         return frame
     return render
 
 
-def preset_show(t, panel=None):
+def preset_show(t, state=None):
     frame = blank()
     beat = t * SHOW_BPM / 60
 
@@ -305,7 +340,7 @@ def render_loop(sender, state, stop, on_tick=None):
         if on_tick:
             on_tick(time.monotonic())
         preset, since = state["preset"], state["since"]
-        frame = tuple(PRESETS[preset][1](time.monotonic() - since, state.get("panel")))
+        frame = tuple(PRESETS[preset][1](time.monotonic() - since, state))
         if sender[HOUSE_UNIVERSE].dmx_data != frame:
             sender[HOUSE_UNIVERSE].dmx_data = frame
         stop.wait(1 / FPS)
@@ -316,23 +351,23 @@ class Controller:
 
     def __init__(self, signatures, now):
         self.signatures = signatures
-        # panel = the UB5 block the house PARs follow (wheel / slider), or None for the preset white.
-        self.state = {"preset": 0, "since": now, "panel": None}
+        # panel = the UB5 block the house PARs follow (wheel / slider), or None for the
+        # plain preset; base = the panel block when the preset started (None = ignore the wheel).
+        self.state = {"preset": 0, "since": now, "panel": None, "base": None}
         self.settler = Settler()
-        self.anchor = None          # the last settled panel block: where the next fade starts from
-        # After the panel is switched on we come up in warm white and ignore the colour it
-        # restores: wait for it to settle (powering_on), then only follow changes from it.
+        self.anchor = None          # where the panel's next fade starts from
+        # After the panel is switched on we come up in warm white. Its restored colour
+        # isn't a wheel choice: once it settles it becomes the base (powering_on).
         self.powering_on = False
-        self.baseline = None
         self.printed = None
 
     def on_packet(self, dmx, now):
         self.settler.update(dmx, now)
 
-    def switch(self, preset, now, why):
+    def switch(self, preset, now, why, base=None):
         print(f"-> {why}: {PRESETS[preset][0]}")
-        self.state.update(preset=preset, since=now, panel=None)
-        self.powering_on, self.baseline = False, None
+        self.state.update(preset=preset, since=now, panel=None, base=base)
+        self.powering_on = False
 
     def tick(self, now):
         state = self.state
@@ -350,9 +385,11 @@ class Controller:
         if preset is None and start is not None and current != start:
             preset = predict(start, current, self.signatures)
         if preset is not None:
-            # Pressing the current key again resets any wheel / slider colour.
+            # Pressing the current key again resets any wheel / slider changes.
             if preset != state["preset"] or state["panel"] is not None:
-                self.switch(preset, now, f"key {KEY_NAMES[preset]}" if preset in KEY_NAMES else "panel off")
+                why = f"key {KEY_NAMES[preset]}" if preset in KEY_NAMES else "panel off"
+                base = tuple(self.signatures[preset]) if preset in self.signatures else None
+                self.switch(preset, now, why, base)
             return
 
         # Not a scene. Hold off while this could still be the start of a fade to one.
@@ -360,21 +397,18 @@ class Controller:
             return
 
         if state["preset"] == 0:
-            # Panel switched on into a colour that isn't a scene: come back on in warm white.
+            # Panel switched on into a colour that isn't a scene: come back on in warm white
+            # (at the slider's brightness), ignoring the colour it restored.
             self.switch(1, now, "panel on")
             self.powering_on = True
-            return
         if state["preset"] not in HOUSE_CT:
             return                          # the show ignores the wheel and slider
-        if self.powering_on:
-            if settled is not None:         # the restored colour becomes the baseline
-                self.baseline, self.powering_on = settled, False
-            return
+        if self.powering_on and settled is not None:
+            state["base"], self.powering_on = settled, False
 
-        # Colour wheel / slider in house mode: the PARs follow the panel live.
-        if current not in (self.baseline, state["panel"]):
-            state["panel"] = current
-        if settled is not None and settled == state["panel"] and settled != self.printed:
+        # House mode: the PARs follow the slider (brightness) and wheel (colour) live.
+        state["panel"] = current
+        if settled is not None and settled != self.printed:
             self.printed = settled
             zones = [settled[i:i + 5] for i in range(0, SIGNATURE_CHANNELS, 5)]
             print(f"   panel colour (R G B W Y per zone): {zones}")
@@ -456,6 +490,10 @@ def main():
     mode.add_argument("--preset", type=int, choices=sorted(PRESETS), metavar="N",
                       help="show preset N (0 = off) without the UB5")
     mode.add_argument("--monitor", action="store_true", help="print what the UB5 sends")
+    mode.add_argument("--compare", type=int, choices=range(1, PAR_CT_STEPS + 1), metavar="STEP",
+                      help="PAR 1 = High CRI step STEP, PAR 2 = its RGBW stand-in (tune PAR_CT_RGBW)")
+    parser.add_argument("--mix", metavar="R,G,B,W",
+                        help="with --compare: try this RGBW mix on PAR 2 instead of PAR_CT_RGBW")
     parser.add_argument("--bind", default=BIND_IP, metavar="IP",
                         help="local interface IP for sACN (required on Windows)")
     parser.add_argument("--dest", default=HOUSE_DEST, metavar="IP",
@@ -474,6 +512,19 @@ def main():
         sender = make_sender(args.bind, args.dest)
         print(f"Showing preset {args.preset}: {PRESETS[args.preset][0]}. Ctrl+C to quit.")
         render_loop(sender, {"preset": args.preset, "since": time.monotonic()}, stop)
+        sender.stop()
+        return
+
+    if args.compare is not None:
+        mix = tuple(int(v) for v in args.mix.split(",")) if args.mix else PAR_CT_RGBW[args.compare - 1]
+        frame = preset_off(0)
+        par_cri(frame, PARS[0], args.compare)
+        par_rgbw(frame, PARS[1], *mix)
+        sender = make_sender(args.bind, args.dest)
+        sender[HOUSE_UNIVERSE].dmx_data = tuple(frame)
+        print(f"PAR 1: High CRI step {args.compare}   PAR 2: RGBW {mix}. Ctrl+C to quit.")
+        while not stop.wait(0.5):
+            pass
         sender.stop()
         return
 
