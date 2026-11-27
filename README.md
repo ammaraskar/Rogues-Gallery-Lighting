@@ -147,20 +147,28 @@ that block across the whole universe. Changes fade smoothly over about 1–2 s.
 
 **Scene keys → presets** (via [ub5_bridge.py](ub5_bridge.py)):
 
-| Key | Preset               | Lights                                          |
-|-----|----------------------|-------------------------------------------------|
-| A   | House lights, bright | PARs warm white, full; spiders off              |
-| B   | House lights, medium | PARs warm white, ~55%; spiders off              |
-| C   | House lights, dim    | PARs warm white, ~20%; spiders off              |
-| D   | Stage show           | PARs color-cycle; spiders sweep and chase      |
-| ⏻ off | Off                | Blackout                                        |
+| Key | Preset                 | Lights                                          |
+|-----|------------------------|-------------------------------------------------|
+| A   | House lights, warm     | PARs High CRI white, color temp step 1; spiders off |
+| B   | House lights, neutral  | PARs High CRI white, step 4; spiders off        |
+| C   | House lights, cool     | PARs High CRI white, step 7; spiders off        |
+| D   | Stage show             | PARs built-in color jump; spiders sweep and strobe |
+| ⏻ off | Off                  | Blackout                                        |
+
+In house mode (A–C), the PARs follow the color wheel and slider live. The wheel
+sets an RGBW color, and the slider picks the nearest of the 7 High CRI color
+temperatures. Turning the panel on into anything other than a scene comes up in
+house warm (A). PAR 1 follows zone 1 and PAR 2 follows zone 2.
+Pressing the scene key again returns to its preset white. High CRI mode can't be
+dimmed, so house whites are always at full brightness.
 
 The panel sends the colors of the stored scene, not the key itself. The
 controller recognizes each key by those colors, learned once with
 `uv run ub5_bridge.py --bind <IP> --learn` and saved in
 [ub5_presets.json](ub5_presets.json). Each key must hold a different scene.
-Re-run `--learn` if the scenes are changed in the LTECH app. The color wheel
-and zone keys don't change the presets.
+Re-run `--learn` if the scenes are changed in the LTECH app. The panel fades
+linearly between scenes, so the controller works out which scene it's heading
+for early in the fade and switches within about 0.25 s.
 
 ### Betopper LPC120 120W RGBW Par
 
@@ -190,6 +198,8 @@ and zone keys don't change the presets.
 |    |                 |         | Sound: 0–30 SU01, 31–62 SU02, … (SU01–SU08 single colors, SU09 16 colors) |
 
 Warm white: ch 1 = 255, ch 7 = 30 (High CRI), ch 8 = 18 (color temp 1).
+The master dimmer (ch 1) has **no effect in High CRI mode**, so that mode can't be
+dimmed. For dimmable whites, mix them on ch 2–5 in DMX mode (ch 7 = 0).
 
 **4-channel mode:** 1 red, 2 green, 3 blue, 4 white (0–255 each).
 
