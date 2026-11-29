@@ -9,14 +9,20 @@ fixed IP of **192.168.1.80/24** (gateway 192.168.1.1). Lighting controllers send
 sACN to it over Ethernet, and it outputs each universe as DMX512 on its XLR ports.
 All house fixtures are daisy-chained on Port A.
 
+The controller is a Raspberry Pi 5 running QLC+ at a fixed IP of
+**192.168.1.81/24**. It's operated from a phone or laptop on the same network
+(see [QLC+ on the Raspberry Pi](#qlc-on-the-raspberry-pi)).
+
 ```mermaid
 flowchart TB
     subgraph net["🌐 Local network · 192.168.1.0/24"]
         direction LR
-        ctrl(["🧠 Lighting controller<br/>Pi / PC"])
+        phone(["📱 Phone / laptop<br/>web console · VNC"])
+        pi(["🧠 <b>Raspberry Pi 5</b> · QLC+<br/>light-controller<br/>192.168.1.81"])
         console(["🎛️ Show console<br/>optional"])
         sw{{"🔀 Network switch"}}
-        ctrl -->|"sACN · universe 1"| sw
+        phone -.->|"web :9999 · VNC :5900"| pi
+        pi -->|"sACN unicast · universe 1"| sw
         console -.->|"sACN · universe 1"| sw
     end
 
@@ -42,13 +48,15 @@ flowchart TB
     net <==>|"Ethernet · PoE"| node
     node == "Port A · DMX512" ==> u1
 
-    classDef ctrlC fill:#1e3a8a,stroke:#93c5fd,stroke-width:2px,color:#ffffff
+    classDef phoneC fill:#475569,stroke:#cbd5e1,stroke-width:2px,stroke-dasharray:5 3,color:#ffffff
+    classDef piC fill:#1e3a8a,stroke:#93c5fd,stroke-width:2px,color:#ffffff
     classDef consoleC fill:#1e3a8a,stroke:#93c5fd,stroke-width:2px,stroke-dasharray:5 3,color:#ffffff
     classDef swC fill:#334155,stroke:#94a3b8,stroke-width:2px,color:#ffffff
     classDef nodeC fill:#f59e0b,stroke:#92400e,stroke-width:3px,color:#1c1917
     classDef parC fill:#fde68a,stroke:#b45309,stroke-width:2px,color:#1c1917
     classDef spiderC fill:#ddd6fe,stroke:#6d28d9,stroke-width:2px,color:#1c1917
-    class ctrl ctrlC
+    class phone phoneC
+    class pi piC
     class console consoleC
     class sw swC
     class node nodeC
@@ -61,17 +69,17 @@ flowchart TB
     style spiders fill:#ddd6fe33,stroke:#6d28d9
 
     %% links, in definition order:
-    %% 0 ctrl->sw  1 console->sw  2 par1->par2  3 sp1->sp2  4 pars->spiders
-    %% 5 net<->node  6 node->u1
-    linkStyle 0,1 stroke:#3b82f6,stroke-width:2px
-    linkStyle 2,3,4 stroke:#d97706,stroke-width:2px
-    linkStyle 5 stroke:#3b82f6,stroke-width:3px
-    linkStyle 6 stroke:#d97706,stroke-width:3px
+    %% 0 phone->pi  1 pi->sw  2 console->sw  3 par1->par2  4 sp1->sp2
+    %% 5 pars->spiders  6 net<->node  7 node->u1
+    linkStyle 0 stroke:#94a3b8,stroke-width:2px
+    linkStyle 1,2 stroke:#3b82f6,stroke-width:2px
+    linkStyle 3,4,5 stroke:#d97706,stroke-width:2px
+    linkStyle 6 stroke:#3b82f6,stroke-width:3px
+    linkStyle 7 stroke:#d97706,stroke-width:3px
 ```
 
-A lighting controller sends sACN universe 1 to the node, and Port A sends it to
-the fixtures. A show console can also send universe 1; Port A merges the two
-(LTP).
+The Pi sends sACN universe 1 to the node, and Port A sends it to the fixtures. A
+show console can also send universe 1; Port A merges the two (LTP).
 
 ### Universes
 
@@ -87,6 +95,23 @@ the fixtures. A show console can also send universe 1; Port A merges the two
 | PAR 2    | Betopper LPC120        | 8-ch  | 9       | 9–16     |
 | Spider 1 | Betopper LM30A spider  | 13-ch | 17      | 17–29    |
 | Spider 2 | Betopper LM30A spider  | 13-ch | 30      | 30–42    |
+
+## QLC+ on the Raspberry Pi
+
+The lighting controller Pi (`light-controller`, Raspberry Pi 5, Debian 13) runs
+[QLC+](https://www.qlcplus.org/) 4.14.1 headless as the `qlcplus` systemd service.
+
+| Access            | Address                    | Use                                    |
+|-------------------|----------------------------|----------------------------------------|
+| VNC (full editor) | `192.168.1.81:5900`        | Patch fixtures, build scenes/chasers/console |
+| Web console       | `http://192.168.1.81:9999` | Operate the virtual console from a phone |
+
+QLC+ starts in operate mode, so the console works straight away. To edit over
+VNC, click the stop icon (top right) to switch to design mode, then save
+(Ctrl+S) and switch back.
+
+The workspace is `~/qlcplus/rogues-gallery.qxw` on the Pi. It sends universe 1
+as **unicast** sACN to the node (192.168.1.80).
 
 ## Devices
 

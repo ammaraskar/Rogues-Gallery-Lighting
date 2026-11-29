@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.14.1</Version>
+  <Author>Rogue's Gallery</Author>
+ </Creator>
+ <Manufacturer>Betopper</Manufacturer>
+ <Model>LM30A Mini Spider</Model>
+ <Type>Moving Head</Type>
+ <Channel Name="Tilt Row 1" Preset="PositionTilt"/>
+ <Channel Name="Tilt Row 2" Preset="PositionTilt"/>
+ <Channel Name="Master Dimmer" Preset="IntensityMasterDimmer"/>
+ <Channel Name="Strobe">
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="9" Preset="ShutterOpen">No strobe</Capability>
+  <Capability Min="10" Max="255" Preset="StrobeSlowToFast">Strobe slow to fast</Capability>
+ </Channel>
+ <Channel Name="Red Row 1" Preset="IntensityRed"/>
+ <Channel Name="Green Row 1" Preset="IntensityGreen"/>
+ <Channel Name="Blue Row 1" Preset="IntensityBlue"/>
+ <Channel Name="White Row 1" Preset="IntensityWhite"/>
+ <Channel Name="White Row 2" Preset="IntensityWhite"/>
+ <Channel Name="Blue Row 2" Preset="IntensityBlue"/>
+ <Channel Name="Green Row 2" Preset="IntensityGreen"/>
+ <Channel Name="Red Row 2" Preset="IntensityRed"/>
+ <Channel Name="Special">
+  <Group Byte="0">Maintenance</Group>
+  <Capability Min="0" Max="129">Normal operation (1-129 undocumented)</Capability>
+  <Capability Min="130" Max="199">No function</Capability>
+  <Capability Min="200" Max="249">Reset (hold 3 s)</Capability>
+  <Capability Min="250" Max="255">Sound control, random</Capability>
+ </Channel>
+ <Mode Name="13 Channel">
+  <Channel Number="0">Tilt Row 1</Channel>
+  <Channel Number="1">Tilt Row 2</Channel>
+  <Channel Number="2">Master Dimmer</Channel>
+  <Channel Number="3">Strobe</Channel>
+  <Channel Number="4">Red Row 1</Channel>
+  <Channel Number="5">Green Row 1</Channel>
+  <Channel Number="6">Blue Row 1</Channel>
+  <Channel Number="7">White Row 1</Channel>
+  <Channel Number="8">White Row 2</Channel>
+  <Channel Number="9">Blue Row 2</Channel>
+  <Channel Number="10">Green Row 2</Channel>
+  <Channel Number="11">Red Row 2</Channel>
+  <Channel Number="12">Special</Channel>
+  <Head>
+   <Channel>0</Channel>
+   <Channel>4</Channel>
+   <Channel>5</Channel>
+   <Channel>6</Channel>
+   <Channel>7</Channel>
+  </Head>
+  <Head>
+   <Channel>1</Channel>
+   <Channel>8</Channel>
+   <Channel>9</Channel>
+   <Channel>10</Channel>
+   <Channel>11</Channel>
+  </Head>
+ </Mode>
+ <Physical>
+  <Bulb Type="LED" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Head" PanMax="0" TiltMax="135"/>
+  <Technical PowerConsumption="0" DmxConnector="3-pin"/>
+ </Physical>
+</FixtureDefinition>

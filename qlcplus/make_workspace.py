@@ -1,0 +1,324 @@
+"""Generate the Rogue's Gallery QLC+ starter workspace (fixtures + scenes + virtual console)."""
+import sys
+from xml.sax.saxutils import escape, quoteattr
+
+PI_IP = "192.168.1.55"
+NODE_IP = "192.168.1.80"
+
+# Fixture IDs. Left pipe = PAR 1 + Spider 1, right pipe = PAR 2 + Spider 2.
+PAR_L, PAR_R, SP_L, SP_R = 0, 1, 2, 3
+PARS, SPIDERS = (PAR_L, PAR_R), (SP_L, SP_R)
+LEFT, RIGHT = (PAR_L, SP_L), (PAR_R, SP_R)
+
+
+def par_rgbw(r, g, b, w):
+    # ch0 dimmer, ch1-4 RGBW, ch6 effect = 0 (DMX mode, leaves High CRI)
+    return {0: 255, 1: r, 2: g, 3: b, 4: w, 6: 0}
+
+
+def par_cri(step):
+    # High CRI: ch6 = 30, ch7 picks 1 of 7 colour temps (~37 wide); dimmer is ignored
+    return {0: 255, 6: 30, 7: [18, 55, 92, 129, 166, 203, 240][step - 1]}
+
+
+def spider_rgbw(r, g, b, w):
+    # ch2 dimmer; row 1 = ch4-7 (R,G,B,W), row 2 = ch8-11 (W,B,G,R)
+    return {2: 255, 4: r, 5: g, 6: b, 7: w, 8: w, 9: b, 10: g, 11: r}
+
+
+def colour(rgbw, fixtures=PARS + SPIDERS):
+    return {f: (par_rgbw if f in PARS else spider_rgbw)(*rgbw) for f in fixtures}
+
+
+COLOURS = {  # name: (PAR/spider RGBW, button colour)
+    "Red": ((255, 0, 0, 0), 0xE53935),
+    "Amber": ((255, 90, 0, 0), 0xFB8C00),
+    "Green": ((0, 255, 0, 0), 0x43A047),
+    "Cyan": ((0, 200, 255, 0), 0x00ACC1),
+    "Blue": ((0, 0, 255, 0), 0x1E40FF),
+    "Purple": ((150, 0, 255, 0), 0x8E24AA),
+    "Pink": ((255, 20, 100, 0), 0xEC407A),
+    "White": ((0, 0, 0, 255), 0xF5F5F5),
+}
+
+functions = []  # XML strings
+_next_fid = 0
+
+
+def fid():
+    global _next_fid
+    _next_fid += 1
+    return _next_fid - 1
+
+
+def scene(name, values, path, fade=0):
+    i = fid()
+    body = "".join(
+        f'   <FixtureVal ID="{f}">{",".join(f"{c},{v}" for c, v in sorted(chs.items()))}</FixtureVal>\n'
+        for f, chs in sorted(values.items())
+    )
+    functions.append(
+        f'  <Function ID="{i}" Type="Scene" Name={quoteattr(name)} Path={quoteattr(path)}>\n'
+        f'   <Speed FadeIn="{fade}" FadeOut="{fade}" Duration="0"/>\n{body}  </Function>\n'
+    )
+    return i
+
+
+def chaser(name, steps, path, fade, duration):
+    i = fid()
+    body = "".join(
+        f'   <Step Number="{n}" FadeIn="0" Hold="0" FadeOut="0">{s}</Step>\n' for n, s in enumerate(steps)
+    )
+    functions.append(
+        f'  <Function ID="{i}" Type="Chaser" Name={quoteattr(name)} Path={quoteattr(path)}>\n'
+        f'   <Speed FadeIn="{fade}" FadeOut="{fade}" Duration="{duration}"/>\n'
+        f"   <Direction>Forward</Direction>\n   <RunOrder>Loop</RunOrder>\n"
+        f'   <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>\n{body}  </Function>\n'
+    )
+    return i
+
+
+def merge(*dicts):
+    out = {}
+    for d in dicts:
+        for f, chs in d.items():
+            out.setdefault(f, {}).update(chs)
+    return out
+
+
+LOOK_FADE = 500
+
+# --- House looks (PARs only, spiders off) ---
+house = [
+    ("Warm", scene("House warm", {f: par_cri(1) for f in PARS}, "House", LOOK_FADE), 0xFFB74D),
+    ("Neutral", scene("House neutral", {f: par_cri(4) for f in PARS}, "House", LOOK_FADE), 0xFFE0B2),
+    ("Cool", scene("House cool", {f: par_cri(7) for f in PARS}, "House", LOOK_FADE), 0xE3F2FD),
+    # RGBW stand-in so the House "Dim" slider can dim it (High CRI can't be dimmed). Untuned.
+    ("Warm\n(dimmable)", scene("House warm (dimmable)", {f: par_rgbw(255, 110, 15, 200) for f in PARS}, "House", LOOK_FADE), 0xFFCC80),
+]
+
+# --- Colours, all four fixtures ---
+colour_ids = {n: scene(n, colour(rgbw), "Colours", LOOK_FADE) for n, (rgbw, _) in COLOURS.items()}
+
+# --- Left/right splits ---
+C = {n: rgbw for n, (rgbw, _) in COLOURS.items()}
+split = lambda l, r: merge(colour(C[l], LEFT), colour(C[r], RIGHT))
+red_blue = scene("L red / R blue", split("Red", "Blue"), "Split", LOOK_FADE)
+purple_cyan = scene("L purple / R cyan", split("Purple", "Cyan"), "Split", LOOK_FADE)
+
+# --- Chases ---
+# Chase steps must be their own scenes, never ones a console button also triggers:
+# when a step starts, that button lights up and its solo frame stops everything
+# else, including the chase itself.
+step = lambda name, values: scene(name, values, "Chase steps")
+rainbow = chaser("Rainbow", [step(f"Rainbow {n}", colour(C[n])) for n in ["Red", "Amber", "Green", "Cyan", "Blue", "Purple", "Pink"]], "Chases", 2000, 4000)
+pingpong = chaser("Ping-pong", [step("Left purple", colour(C["Purple"], LEFT)), step("Right purple", colour(C["Purple"], RIGHT))], "Chases", 150, 700)
+swap = chaser("Swap", [step("Swap L red / R blue", split("Red", "Blue")), step("Swap L blue / R red", split("Blue", "Red"))], "Chases", 1500, 3500)
+
+# --- Spider movement (tilt only, ch0 = row 1, ch1 = row 2) ---
+LO, HI = 40, 215
+tilt = lambda r1, r2: {f: {0: r1, 1: r2} for f in SPIDERS}
+sweep_steps = [scene("Tilt low", tilt(LO, LO), "Spiders"), scene("Tilt high", tilt(HI, HI), "Spiders")]
+scissor_steps = [scene("Scissor A", tilt(LO, HI), "Spiders"), scene("Scissor B", tilt(HI, LO), "Spiders")]
+# One chaser per speed: the web console can't show QLC+'s Speed Dial widget, so
+# speed is picked with buttons instead. Value = ms per pass (fade = whole step,
+# so the heads never stop moving).
+SPEEDS = {"slow": 6000, "med": 3000, "fast": 1200}
+sweeps = {s: chaser(f"Sweep {s}", sweep_steps, "Spiders", ms, ms) for s, ms in SPEEDS.items()}
+scissors = {s: chaser(f"Scissor {s}", scissor_steps, "Spiders", ms, ms) for s, ms in SPEEDS.items()}
+
+strobe = scene("Strobe", {**{f: {5: 200} for f in PARS}, **{f: {3: 200} for f in SPIDERS}}, "FX")
+# PAR built-in "jump change, 16 colours" (ch6 101-150), speed on ch7. No fade:
+# fading ch6 would pass through the High CRI / fixed-colour ranges. ch6 is forced
+# HTP, so this overrides any look or house setting while it's on.
+JUMP_SPEED = 100  # 0 slow .. 255 fast, untuned
+colour_jump = scene("Colour jump", {f: {0: 255, 6: 125, 7: JUMP_SPEED} for f in PARS}, "FX")
+
+# ---------------- Virtual console ----------------
+_next_wid = 0
+
+
+def wid():
+    global _next_wid
+    _next_wid += 1
+    return _next_wid
+
+
+def appearance(bg=None, fg=None, indent="    "):
+    # QLC+ stores colours with red/blue swapped relative to 0xRRGGBB
+    col = lambda c: "Default" if c is None else str(0xFF000000 | ((c & 0xFF) << 16) | (c & 0xFF00) | ((c >> 16) & 0xFF))
+    return (
+        f"{indent}<Appearance>\n"
+        f"{indent} <FrameStyle>None</FrameStyle>\n"
+        f"{indent} <ForegroundColor>{col(fg)}</ForegroundColor>\n"
+        f"{indent} <BackgroundColor>{col(bg)}</BackgroundColor>\n"
+        f"{indent} <BackgroundImage>None</BackgroundImage>\n"
+        f"{indent} <Font>Default</Font>\n"
+        f"{indent}</Appearance>\n"
+    )
+
+
+def text_colour(bg):
+    r, g, b = (bg >> 16) & 255, (bg >> 8) & 255, bg & 255
+    return 0x000000 if (0.299 * r + 0.587 * g + 0.114 * b) > 150 else 0xFFFFFF
+
+
+def button(caption, x, y, function=None, action="Toggle", bg=None, w=110, h=70):
+    fg = text_colour(bg) if bg is not None else None
+    func = f'     <Function ID="{function}"/>\n' if function is not None else ""
+    return (
+        f'    <Button Caption={quoteattr(caption)} ID="{wid()}" Icon="">\n'
+        f'     <WindowState Visible="True" X="{x}" Y="{y}" Width="{w}" Height="{h}"/>\n'
+        + appearance(bg, fg, "     ")
+        + func
+        + f"     <Action>{action}</Action>\n"
+        f'     <Intensity Adjust="False">100</Intensity>\n'
+        f"    </Button>\n"
+    )
+
+
+def slider(caption, x, y, mode, value, channels=(), w=90, h=220, monitor=False):
+    chs = "".join(f'      <Channel Fixture="{f}">{c}</Channel>\n' for f, c in channels)
+    return (
+        f'    <Slider Caption={quoteattr(caption)} ID="{wid()}" WidgetStyle="Slider" InvertedAppearance="false" CatchValues="true">\n'
+        f'     <WindowState Visible="True" X="{x}" Y="{y}" Width="{w}" Height="{h}"/>\n'
+        + appearance(indent="     ")
+        + f'     <SliderMode ValueDisplayStyle="Percentage" ClickAndGoType="None" Monitor="{str(monitor).lower()}">{mode}</SliderMode>\n'
+        f'     <Level LowLimit="0" HighLimit="255" Value="{value}">\n{chs}     </Level>\n'
+        f"    </Slider>\n"
+    )
+
+
+def frame(tag, caption, x, y, w, h, children):
+    solo = "   <Mixing>False</Mixing>\n" if tag == "SoloFrame" else ""
+    return (
+        f'   <{tag} Caption={quoteattr(caption)} ID="{wid()}">\n'
+        f'    <WindowState Visible="True" X="{x}" Y="{y}" Width="{w}" Height="{h}"/>\n'
+        + appearance()
+        + "    <AllowChildren>True</AllowChildren>\n    <AllowResize>True</AllowResize>\n"
+        "    <ShowHeader>True</ShowHeader>\n    <ShowEnableButton>False</ShowEnableButton>\n"
+        "    <Collapsed>False</Collapsed>\n    <Disabled>False</Disabled>\n"
+        + solo
+        + "".join(children)
+        + f"   </{tag}>\n"
+    )
+
+
+BW, BH, GAP, TOP = 110, 70, 5, 40
+col = lambda i: 10 + i * (BW + GAP)
+row = lambda j: TOP + j * (BH + GAP)
+
+SHORT_SLIDER = 210  # caption + value label eat ~100 px of a slider's height
+
+house_w = [button(cap, col(i % 2), row(i // 2), f, bg=bg) for i, (cap, f, bg) in enumerate(house)]
+# Only affects Warm (dimmable): the PARs ignore their dimmer in High CRI mode.
+house_w.append(slider("Dim", col(2) + 5, TOP, "Submaster", 255, h=SHORT_SLIDER))
+house_w_w, house_h = col(2) + 5 + 90 + 10, TOP + SHORT_SLIDER + 10
+
+looks = []
+for i, (n, (_, bg)) in enumerate(COLOURS.items()):
+    looks.append(button(n, col(i), row(0), colour_ids[n], bg=bg))
+for i, (cap, f, bg) in enumerate([
+    ("L red\nR blue", red_blue, 0xB0306E),
+    ("L purple\nR cyan", purple_cyan, 0x5C6BC0),
+    ("Rainbow", rainbow, 0x7CB342),
+    ("Ping-pong", pingpong, 0x8E24AA),
+    ("Swap", swap, 0xB0306E),
+]):
+    looks.append(button(cap, col(i), row(1), f, bg=bg))
+looks.append(slider("Master", col(8) + 5, TOP, "Submaster", 255, h=SHORT_SLIDER))
+looks_w, looks_h = col(8) + 5 + 90 + 10, TOP + SHORT_SLIDER + 10
+
+spiders = []
+for i, s in enumerate(SPEEDS):
+    spiders.append(button(f"Sweep\n{s}", col(i), row(0), sweeps[s], bg=0x546E7A))
+    spiders.append(button(f"Scissor\n{s}", col(i), row(1), scissors[s], bg=0x455A64))
+spiders += [
+    slider("Left tilt", col(3) + 5, TOP, "Level", 128, [(SP_L, 0), (SP_L, 1)], monitor=True),
+    slider("Right tilt", col(3) + 105, TOP, "Level", 128, [(SP_R, 0), (SP_R, 1)], monitor=True),
+]
+spiders_w, spiders_h = col(3) + 105 + 90 + 10, TOP + 220 + 15
+fx = [
+    button("Strobe\n(hold)", col(0), row(0), strobe, action="Flash", bg=0xFFFFFF),
+    button("Colour\njump", col(1), row(0), colour_jump, bg=0xFFD54F),
+    button("All off", col(2), row(0), action="StopAll", bg=0x212121),
+]
+fx_w = col(3) + 5
+
+# House and Looks share one solo frame so a look replaces the house setting (and
+# vice versa). They can't layer: house puts the PARs in High CRI mode via the
+# forced-HTP effect channel, which a look's DMX-mode value (0) can never beat.
+# A solo frame also covers buttons in plain sub-frames, so the sections stay apart.
+# Row 1: [House | Looks] in one solo frame.  Row 2: FX | Spiders.
+looks_x = 10 + house_w_w + 10
+lights_w, lights_h = looks_x + looks_w + 10, TOP + max(house_h, looks_h) + 10
+row2_y = 10 + lights_h + 10
+lights = [
+    frame("Frame", "House", 10, TOP, house_w_w, house_h, house_w),
+    frame("Frame", "Looks", looks_x, TOP, looks_w, looks_h, looks),
+]
+
+vc = (
+    frame("SoloFrame", "House & looks (one at a time)", 10, 10, lights_w, lights_h, lights)
+    + frame("Frame", "FX", 10, row2_y, fx_w, 125, fx)
+    + frame("SoloFrame", "Spiders", 10 + fx_w + 10, row2_y, spiders_w, spiders_h, spiders)
+)
+
+fixtures = [
+    ("Betopper", "LPC120", "8 Channel", PAR_L, "PAR 1 (left)", 0, 8),
+    ("Betopper", "LPC120", "8 Channel", PAR_R, "PAR 2 (right)", 8, 8),
+    ("Betopper", "LM30A Mini Spider", "13 Channel", SP_L, "Spider 1 (left)", 16, 13),
+    ("Betopper", "LM30A Mini Spider", "13 Channel", SP_R, "Spider 2 (right)", 29, 13),
+]
+# QLC+ holds LTP channels at their last value when nothing drives them. Force HTP
+# on channels that must fall back to 0 when a look/flash stops:
+#   PAR ch5 strobe, ch6 effect (else High CRI stays lit: it ignores the dimmer)
+#   spider ch3 strobe
+FORCED_HTP = {PAR_L: "5,6", PAR_R: "5,6", SP_L: "3", SP_R: "3"}
+fixture_xml = "".join(
+    f"  <Fixture>\n   <Manufacturer>{m}</Manufacturer>\n   <Model>{escape(mo)}</Model>\n   <Mode>{md}</Mode>\n"
+    f"   <ID>{i}</ID>\n   <Name>{escape(n)}</Name>\n   <Universe>0</Universe>\n   <Address>{a}</Address>\n"
+    f"   <Channels>{c}</Channels>\n   <ForcedHTP>{FORCED_HTP[i]}</ForcedHTP>\n  </Fixture>\n"
+    for m, mo, md, i, n, a, c in fixtures
+)
+
+
+def group(gid, name, par, spider):
+    return (
+        f'  <FixtureGroup ID="{gid}">\n   <Name>{name}</Name>\n   <Size X="3" Y="1"/>\n'
+        f'   <Head X="0" Y="0" Fixture="{par}">0</Head>\n'
+        f'   <Head X="1" Y="0" Fixture="{spider}">0</Head>\n'
+        f'   <Head X="2" Y="0" Fixture="{spider}">1</Head>\n  </FixtureGroup>\n'
+    )
+
+
+out = f"""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE Workspace>
+<Workspace xmlns="http://www.qlcplus.org/Workspace" CurrentWindow="VirtualConsole">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.14.1</Version>
+  <Author>Rogue's Gallery</Author>
+ </Creator>
+ <Engine>
+  <InputOutputMap>
+   <BeatGenerator BeatType="Disabled" BPM="0"/>
+   <Universe Name="House" ID="0">
+    <Output Plugin="E1.31" UID="{PI_IP}" Line="1">
+     <PluginParameters multicast="0" ucastIP="{NODE_IP}" universe="1" transmitMode="Full" priority="100"/>
+    </Output>
+   </Universe>
+  </InputOutputMap>
+{fixture_xml}{group(0, "Left pipe", PAR_L, SP_L)}{group(1, "Right pipe", PAR_R, SP_R)}{"".join(functions)} </Engine>
+ <VirtualConsole>
+  <Frame Caption="">
+{appearance(indent="   ")}{vc}  </Frame>
+  <Properties>
+   <Size Width="1600" Height="900"/>
+   <GrandMaster ChannelMode="Intensity" ValueMode="Reduce" SliderMode="Normal"/>
+  </Properties>
+ </VirtualConsole>
+</Workspace>
+"""
+with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as fh:
+    fh.write(out)

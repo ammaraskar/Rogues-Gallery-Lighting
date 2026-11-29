@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.14.1</Version>
+  <Author>Rogue's Gallery</Author>
+ </Creator>
+ <Manufacturer>Betopper</Manufacturer>
+ <Model>LPC120</Model>
+ <Type>Color Changer</Type>
+ <Channel Name="Master Dimmer" Preset="IntensityMasterDimmer"/>
+ <Channel Name="Red" Preset="IntensityRed"/>
+ <Channel Name="Green" Preset="IntensityGreen"/>
+ <Channel Name="Blue" Preset="IntensityBlue"/>
+ <Channel Name="White" Preset="IntensityWhite"/>
+ <Channel Name="Strobe">
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="0" Preset="ShutterOpen">No strobe</Capability>
+  <Capability Min="1" Max="255" Preset="StrobeSlowToFast">Strobe slow to fast</Capability>
+ </Channel>
+ <Channel Name="Effect">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="10">DMX dimmer (direct RGBW)</Capability>
+  <Capability Min="11" Max="50">High CRI, 7 colour temps (select on ch 8)</Capability>
+  <Capability Min="51" Max="100">16 fixed colours (select on ch 8)</Capability>
+  <Capability Min="101" Max="150">Jump change, 16 colours (speed on ch 8)</Capability>
+  <Capability Min="151" Max="200">Multicolour gradient (speed on ch 8)</Capability>
+  <Capability Min="201" Max="250">Multicolour pulse (speed on ch 8)</Capability>
+  <Capability Min="251" Max="255">Sound control, 9 colours (program on ch 8)</Capability>
+ </Channel>
+ <Channel Name="Effect Parameter">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="36">CRI temp 1 (warmest) / colour / speed</Capability>
+  <Capability Min="37" Max="73">CRI temp 2 / colour / speed</Capability>
+  <Capability Min="74" Max="110">CRI temp 3 / colour / speed</Capability>
+  <Capability Min="111" Max="147">CRI temp 4 / colour / speed</Capability>
+  <Capability Min="148" Max="184">CRI temp 5 / colour / speed</Capability>
+  <Capability Min="185" Max="221">CRI temp 6 / colour / speed</Capability>
+  <Capability Min="222" Max="255">CRI temp 7 (coolest) / colour / speed</Capability>
+ </Channel>
+ <Mode Name="8 Channel">
+  <Channel Number="0">Master Dimmer</Channel>
+  <Channel Number="1">Red</Channel>
+  <Channel Number="2">Green</Channel>
+  <Channel Number="3">Blue</Channel>
+  <Channel Number="4">White</Channel>
+  <Channel Number="5">Strobe</Channel>
+  <Channel Number="6">Effect</Channel>
+  <Channel Number="7">Effect Parameter</Channel>
+ </Mode>
+ <Mode Name="4 Channel">
+  <Channel Number="0">Red</Channel>
+  <Channel Number="1">Green</Channel>
+  <Channel Number="2">Blue</Channel>
+  <Channel Number="3">White</Channel>
+ </Mode>
+ <Physical>
+  <Bulb Type="LED" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="120" DmxConnector="3-pin"/>
+ </Physical>
+</FixtureDefinition>
