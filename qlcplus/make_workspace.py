@@ -133,6 +133,15 @@ strobe = scene("Strobe", {**{f: {5: 200} for f in PARS}, **{f: {3: 200} for f in
 # HTP, so this overrides any look or house setting while it's on.
 JUMP_SPEED = 100  # 0 slow .. 255 fast, untuned
 colour_jump = scene("Colour jump", {f: {0: 255, 6: 125, 7: JUMP_SPEED} for f in PARS}, "FX")
+# Fixtures' own sound-to-light from their built-in mics. PAR ch6 251-255 = sound,
+# ch7 = program (SU09, 16 colours, is the top range); spider ch12 250-255 = sound,
+# random. Both effect channels are forced HTP so this wins over any look and drops
+# back to 0 when it stops. No fade: spider ch12 200-249 is "reset (hold 3 s)".
+sound = scene(
+    "Sound reactive",
+    {**{f: {0: 255, 6: 253, 7: 255} for f in PARS}, **{f: {2: 255, 12: 252} for f in SPIDERS}},
+    "FX",
+)
 
 # ---------------- Virtual console ----------------
 _next_wid = 0
@@ -145,8 +154,9 @@ def wid():
 
 
 def appearance(bg=None, fg=None, indent="    "):
-    # QLC+ stores colours with red/blue swapped relative to 0xRRGGBB
-    col = lambda c: "Default" if c is None else str(0xFF000000 | ((c & 0xFF) << 16) | (c & 0xFF00) | ((c >> 16) & 0xFF))
+    # Stored as 0xAARRGGBB. (Screenshots over Qt's VNC server show red/blue swapped;
+    # the web console renders these correctly.)
+    col = lambda c: "Default" if c is None else str(0xFF000000 | c)
     return (
         f"{indent}<Appearance>\n"
         f"{indent} <FrameStyle>None</FrameStyle>\n"
@@ -241,9 +251,10 @@ spiders_w, spiders_h = col(3) + 105 + 90 + 10, TOP + 220 + 15
 fx = [
     button("Strobe\n(hold)", col(0), row(0), strobe, action="Flash", bg=0xFFFFFF),
     button("Colour\njump", col(1), row(0), colour_jump, bg=0xFFD54F),
-    button("All off", col(2), row(0), action="StopAll", bg=0x212121),
+    button("Sound\nreactive", col(2), row(0), sound, bg=0x26A69A),
+    button("All off", col(3), row(0), action="StopAll", bg=0x212121),
 ]
-fx_w = col(3) + 5
+fx_w = col(4) + 5
 
 # House and Looks share one solo frame so a look replaces the house setting (and
 # vice versa). They can't layer: house puts the PARs in High CRI mode via the
@@ -273,8 +284,8 @@ fixtures = [
 # QLC+ holds LTP channels at their last value when nothing drives them. Force HTP
 # on channels that must fall back to 0 when a look/flash stops:
 #   PAR ch5 strobe, ch6 effect (else High CRI stays lit: it ignores the dimmer)
-#   spider ch3 strobe
-FORCED_HTP = {PAR_L: "5,6", PAR_R: "5,6", SP_L: "3", SP_R: "3"}
+#   spider ch3 strobe, ch12 special (else stuck in sound mode)
+FORCED_HTP = {PAR_L: "5,6", PAR_R: "5,6", SP_L: "3,12", SP_R: "3,12"}
 fixture_xml = "".join(
     f"  <Fixture>\n   <Manufacturer>{m}</Manufacturer>\n   <Model>{escape(mo)}</Model>\n   <Mode>{md}</Mode>\n"
     f"   <ID>{i}</ID>\n   <Name>{escape(n)}</Name>\n   <Universe>0</Universe>\n   <Address>{a}</Address>\n"
@@ -291,6 +302,27 @@ def group(gid, name, par, spider):
         f'   <Head X="2" Y="0" Fixture="{spider}">1</Head>\n  </FixtureGroup>\n'
     )
 
+
+# 2D view in the DMX Monitor (toolbar waveform icon), seen from above. Units are mm,
+# origin top-left. Rough placement: one pipe on each side, PAR then spider along it.
+# The background (stage-2d.png, made by make_stage_2d.py) draws the two pipes.
+GRID_W, GRID_H = 6, 4  # metres
+MONITOR_BG = "/home/ammar/qlcplus/stage-2d.png"
+MONITOR_POS = {PAR_L: (1500, 1100), SP_L: (1500, 2700), PAR_R: (4500, 1100), SP_R: (4500, 2700)}  # centres
+# XPos/YPos place an item's top-left corner; item size comes from the fixture
+# definition's Width x Height (mm), so offset by half of it to centre on the pipe.
+ITEM_SIZE = {PAR_L: (260, 260), PAR_R: (260, 260), SP_L: (350, 200), SP_R: (350, 200)}
+monitor_xml = (
+    '  <Monitor DisplayMode="1" ShowLabels="1">\n'
+    "   <ChannelStyle>0</ChannelStyle>\n   <ValueStyle>0</ValueStyle>\n"
+    f'   <Grid Width="{GRID_W}" Height="{GRID_H}" Depth="{GRID_H}" Units="0"/>\n'
+    f"   <Background>{MONITOR_BG}</Background>\n"
+    + "".join(
+        f'   <FxItem ID="{f}" XPos="{x - ITEM_SIZE[f][0] // 2}" YPos="{y - ITEM_SIZE[f][1] // 2}"/>\n'
+        for f, (x, y) in sorted(MONITOR_POS.items())
+    )
+    + "  </Monitor>\n"
+)
 
 out = f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE Workspace>
@@ -309,7 +341,7 @@ out = f"""<?xml version="1.0" encoding="UTF-8"?>
     </Output>
    </Universe>
   </InputOutputMap>
-{fixture_xml}{group(0, "Left pipe", PAR_L, SP_L)}{group(1, "Right pipe", PAR_R, SP_R)}{"".join(functions)} </Engine>
+{fixture_xml}{group(0, "Left pipe", PAR_L, SP_L)}{group(1, "Right pipe", PAR_R, SP_R)}{"".join(functions)}{monitor_xml} </Engine>
  <VirtualConsole>
   <Frame Caption="">
 {appearance(indent="   ")}{vc}  </Frame>

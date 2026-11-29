@@ -1,5 +1,4 @@
-# QLC+ running headless on the Pi.
-#   Full editor:  VNC to <pi>:5900   (Qt's built-in VNC server, no password)
+# QLC+ 5 running headless on the Pi (no display, no VNC).
 #   Web console:  http://<pi>:9999
 # Install: see qlcplus/install.sh
 [Unit]
@@ -10,11 +9,14 @@ After=network-online.target
 [Service]
 User=ammar
 WorkingDirectory=/home/ammar/qlcplus
-Environment=QT_QPA_PLATFORM=vnc:size=1600x900:port=5900
+# Offscreen: QLC+ needs a Qt platform to start, but nothing is shown anywhere.
+# No GPU there either, so render the QML UI in software (and no 3D view).
+Environment=QT_QPA_PLATFORM=offscreen
+Environment=QT_QUICK_BACKEND=software
 # The E1.31 plugin picks its network interfaces once at startup, so wait for a
 # non-loopback IPv4 address (Wi-Fi can come up after network-online.target).
 ExecStartPre=/bin/sh -c 'for i in $(seq 60); do ip -4 -o addr show scope global | grep -q inet && exit 0; sleep 1; done; exit 0'
-ExecStart=/usr/bin/qlcplus --nowm --web --operate --open /home/ammar/qlcplus/rogues-gallery.qxw
+ExecStart=/usr/bin/qlcplus5 --nowm --no3d --web --open /home/ammar/qlcplus/rogues-gallery.qxw
 Restart=on-failure
 RestartSec=5
 

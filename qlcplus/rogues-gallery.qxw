@@ -46,7 +46,7 @@
    <Universe>0</Universe>
    <Address>16</Address>
    <Channels>13</Channels>
-   <ForcedHTP>3</ForcedHTP>
+   <ForcedHTP>3,12</ForcedHTP>
   </Fixture>
   <Fixture>
    <Manufacturer>Betopper</Manufacturer>
@@ -57,7 +57,7 @@
    <Universe>0</Universe>
    <Address>29</Address>
    <Channels>13</Channels>
-   <ForcedHTP>3</ForcedHTP>
+   <ForcedHTP>3,12</ForcedHTP>
   </Fixture>
   <FixtureGroup ID="0">
    <Name>Left pipe</Name>
@@ -345,6 +345,23 @@
    <FixtureVal ID="0">0,255,6,125,7,100</FixtureVal>
    <FixtureVal ID="1">0,255,6,125,7,100</FixtureVal>
   </Function>
+  <Function ID="40" Type="Scene" Name="Sound reactive" Path="FX">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="0">0,255,6,253,7,255</FixtureVal>
+   <FixtureVal ID="1">0,255,6,253,7,255</FixtureVal>
+   <FixtureVal ID="2">2,255,12,252</FixtureVal>
+   <FixtureVal ID="3">2,255,12,252</FixtureVal>
+  </Function>
+  <Monitor DisplayMode="1" ShowLabels="1">
+   <ChannelStyle>0</ChannelStyle>
+   <ValueStyle>0</ValueStyle>
+   <Grid Width="6" Height="4" Depth="4" Units="0"/>
+   <Background>/home/ammar/qlcplus/stage-2d.png</Background>
+   <FxItem ID="0" XPos="1370" YPos="970"/>
+   <FxItem ID="1" XPos="4370" YPos="970"/>
+   <FxItem ID="2" XPos="1325" YPos="2600"/>
+   <FxItem ID="3" XPos="4325" YPos="2600"/>
+  </Monitor>
  </Engine>
  <VirtualConsole>
   <Frame Caption="">
@@ -355,7 +372,7 @@
     <BackgroundImage>None</BackgroundImage>
     <Font>Default</Font>
    </Appearance>
-   <SoloFrame Caption="House &amp; looks (one at a time)" ID="33">
+   <SoloFrame Caption="House &amp; looks (one at a time)" ID="34">
     <WindowState Visible="True" X="10" Y="10" Width="1410" Height="310"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
@@ -371,7 +388,7 @@
     <Collapsed>False</Collapsed>
     <Disabled>False</Disabled>
    <Mixing>False</Mixing>
-   <Frame Caption="House" ID="31">
+   <Frame Caption="House" ID="32">
     <WindowState Visible="True" X="10" Y="40" Width="345" Height="260"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
@@ -391,7 +408,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4278190080</ForegroundColor>
-      <BackgroundColor>4283283455</BackgroundColor>
+      <BackgroundColor>4294948685</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -404,7 +421,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4278190080</ForegroundColor>
-      <BackgroundColor>4289913087</BackgroundColor>
+      <BackgroundColor>4294959282</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -417,7 +434,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4278190080</ForegroundColor>
-      <BackgroundColor>4294832867</BackgroundColor>
+      <BackgroundColor>4293128957</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -430,7 +447,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4278190080</ForegroundColor>
-      <BackgroundColor>4286631167</BackgroundColor>
+      <BackgroundColor>4294954112</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -452,7 +469,7 @@
      </Level>
     </Slider>
    </Frame>
-   <Frame Caption="Looks" ID="32">
+   <Frame Caption="Looks" ID="33">
     <WindowState Visible="True" X="365" Y="40" Width="1035" Height="260"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
@@ -472,7 +489,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4281678309</BackgroundColor>
+      <BackgroundColor>4293212469</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -485,7 +502,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4278190080</ForegroundColor>
-      <BackgroundColor>4278226171</BackgroundColor>
+      <BackgroundColor>4294675456</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -498,7 +515,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4282884163</BackgroundColor>
+      <BackgroundColor>4282622023</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -511,7 +528,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4290882560</BackgroundColor>
+      <BackgroundColor>4278234305</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -524,7 +541,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4294918174</BackgroundColor>
+      <BackgroundColor>4280172799</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -537,7 +554,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4289340558</BackgroundColor>
+      <BackgroundColor>4287505578</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -550,7 +567,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4286202092</BackgroundColor>
+      <BackgroundColor>4293673082</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -576,7 +593,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4285411504</BackgroundColor>
+      <BackgroundColor>4289736814</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -589,7 +606,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4290800476</BackgroundColor>
+      <BackgroundColor>4284246976</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -602,7 +619,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4282561404</BackgroundColor>
+      <BackgroundColor>4286362434</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -615,7 +632,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4289340558</BackgroundColor>
+      <BackgroundColor>4287505578</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -628,7 +645,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4285411504</BackgroundColor>
+      <BackgroundColor>4289736814</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -651,8 +668,8 @@
     </Slider>
    </Frame>
    </SoloFrame>
-   <Frame Caption="FX" ID="34">
-    <WindowState Visible="True" X="10" Y="330" Width="360" Height="125"/>
+   <Frame Caption="FX" ID="35">
+    <WindowState Visible="True" X="10" Y="330" Width="475" Height="125"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
      <ForegroundColor>Default</ForegroundColor>
@@ -684,7 +701,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4278190080</ForegroundColor>
-      <BackgroundColor>4283422207</BackgroundColor>
+      <BackgroundColor>4294956367</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -692,8 +709,21 @@
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
-    <Button Caption="All off" ID="30" Icon="">
+    <Button Caption="Sound&#10;reactive" ID="30" Icon="">
      <WindowState Visible="True" X="240" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4280723098</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="40"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="All off" ID="31" Icon="">
+     <WindowState Visible="True" X="355" Y="40" Width="110" Height="70"/>
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
@@ -705,8 +735,8 @@
      <Intensity Adjust="False">100</Intensity>
     </Button>
    </Frame>
-   <SoloFrame Caption="Spiders" ID="35">
-    <WindowState Visible="True" X="380" Y="330" Width="560" Height="275"/>
+   <SoloFrame Caption="Spiders" ID="36">
+    <WindowState Visible="True" X="495" Y="330" Width="560" Height="275"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
      <ForegroundColor>Default</ForegroundColor>
@@ -726,7 +756,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4286213716</BackgroundColor>
+      <BackgroundColor>4283723386</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -739,7 +769,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4284766789</BackgroundColor>
+      <BackgroundColor>4282735204</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -752,7 +782,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4286213716</BackgroundColor>
+      <BackgroundColor>4283723386</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -765,7 +795,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4284766789</BackgroundColor>
+      <BackgroundColor>4282735204</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -778,7 +808,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4286213716</BackgroundColor>
+      <BackgroundColor>4283723386</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
@@ -791,7 +821,7 @@
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4284766789</BackgroundColor>
+      <BackgroundColor>4282735204</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>

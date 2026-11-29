@@ -17,11 +17,11 @@ The controller is a Raspberry Pi 5 running QLC+ at a fixed IP of
 flowchart TB
     subgraph net["🌐 Local network · 192.168.1.0/24"]
         direction LR
-        phone(["📱 Phone / laptop<br/>web console · VNC"])
+        phone(["📱 Phone / laptop<br/>web console"])
         pi(["🧠 <b>Raspberry Pi 5</b> · QLC+<br/>light-controller<br/>192.168.1.81"])
         console(["🎛️ Show console<br/>optional"])
         sw{{"🔀 Network switch"}}
-        phone -.->|"web :9999 · VNC :5900"| pi
+        phone -.->|"web :9999"| pi
         pi -->|"sACN unicast · universe 1"| sw
         console -.->|"sACN · universe 1"| sw
     end
@@ -99,19 +99,19 @@ show console can also send universe 1; Port A merges the two (LTP).
 ## QLC+ on the Raspberry Pi
 
 The lighting controller Pi (`light-controller`, Raspberry Pi 5, Debian 13) runs
-[QLC+](https://www.qlcplus.org/) 4.14.1 headless as the `qlcplus` systemd service.
+[QLC+](https://www.qlcplus.org/) 5.3.1 headless as the `qlcplus` systemd service.
+There are no arm64 packages upstream, so they're built on the Pi with
+[qlcplus/build-qlcplus.sh](qlcplus/build-qlcplus.sh) and installed with
+[qlcplus/install.sh](qlcplus/install.sh).
 
-| Access            | Address                    | Use                                    |
-|-------------------|----------------------------|----------------------------------------|
-| VNC (full editor) | `192.168.1.81:5900`        | Patch fixtures, build scenes/chasers/console |
-| Web console       | `http://192.168.1.81:9999` | Operate the virtual console from a phone |
-
-QLC+ starts in operate mode, so the console works straight away. To edit over
-VNC, click the stop icon (top right) to switch to design mode, then save
-(Ctrl+S) and switch back.
+There's no display or editor on the Pi: operate it from the web console at
+`http://192.168.1.81:9999`.
 
 The workspace is `~/qlcplus/rogues-gallery.qxw` on the Pi. It sends universe 1
-as **unicast** sACN to the node (192.168.1.80).
+as **unicast** sACN to the node (192.168.1.80). To change it, edit a copy in
+QLC+ 5 on a PC (or regenerate it with
+[qlcplus/make_workspace.py](qlcplus/make_workspace.py)), copy it to that path,
+and `sudo systemctl restart qlcplus`.
 
 ## Devices
 
