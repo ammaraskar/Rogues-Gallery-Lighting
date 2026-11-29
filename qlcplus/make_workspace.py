@@ -2,7 +2,7 @@
 import sys
 from xml.sax.saxutils import escape, quoteattr
 
-PI_IP = "192.168.1.55"
+PI_IP = "192.168.1.81"
 NODE_IP = "192.168.1.80"
 
 # Fixture IDs. Left pipe = PAR 1 + Spider 1, right pipe = PAR 2 + Spider 2.

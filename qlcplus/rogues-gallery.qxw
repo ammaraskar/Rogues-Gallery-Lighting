@@ -10,7 +10,7 @@
   <InputOutputMap>
    <BeatGenerator BeatType="Plugin" BPM="0"/>
    <Universe Name="House" ID="0">
-    <Output Plugin="E1.31" UID="192.168.1.55" Line="1">
+    <Output Plugin="E1.31" UID="192.168.1.81" Line="1">
      <PluginParameters multicast="0" ucastIP="192.168.1.80" universe="1" transmitMode="Full" priority="100"/>
     </Output>
    </Universe>
