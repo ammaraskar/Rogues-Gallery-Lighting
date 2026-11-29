@@ -14,6 +14,13 @@ fi
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y qt6-svg-plugins \
     ~/build/qlcplus-data_5.*_all.deb ~/build/qlcplus5_5.*_arm64.deb
 
+# Audio beat detection from a USB mic: QLC+ 5 records through a PulseAudio
+# socket, so run PipeWire in ammar's user session, kept alive without a login.
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    pipewire pipewire-pulse wireplumber pulseaudio-utils
+sudo loginctl enable-linger "$(id -un)"
+systemctl --user enable --now pipewire.socket pipewire-pulse.socket wireplumber.service
+
 # User fixture definitions (QLC+ looks here in addition to the system library).
 mkdir -p ~/.qlcplus/fixtures
 cp fixtures/*.qxf ~/.qlcplus/fixtures/
@@ -25,7 +32,27 @@ if [ ! -e ~/qlcplus/rogues-gallery.qxw ]; then
     cp rogues-gallery.qxw ~/qlcplus/
 fi
 
-sudo cp qlcplus.service /etc/systemd/system/qlcplus.service
+# Mic & beat debug page on :9997, linked from the QLC+ web console's top bar.
+# The page HTML belongs to the qlcplus5 package, so re-run this after reinstalling it.
+mkdir -p ~/qlcplus/mic-debug
+cp mic-debug/server.py mic-debug/index.html ~/qlcplus/mic-debug/
+WEB=/usr/share/qlcplus/web/webaccess-v5.html
+if ! grep -q "Mic debug" "$WEB"; then
+    sudo sed -i 's|\(<a class="nav-btn" href="/config">Configuration</a>\)|\1\n          <a class="nav-btn" href="#" onclick="location.href=location.protocol+'"'"'//'"'"'+location.hostname+'"'"':9997/'"'"';return false;">Mic debug</a>|' "$WEB"
+fi
+
+# Music analysis (qlcplus-auto): aubio beat clock -> QLC+ via a virtual MIDI port,
+# plus auto looks from the music's intensity. The workspace expects the port as
+# "VirMIDI 5-0", so pin snd-virmidi to card 5 and load it at boot.
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    python3-numpy python3-websockets python3-aubio
+echo "options snd-virmidi index=5 midi_devs=1" | sudo tee /etc/modprobe.d/snd-virmidi.conf >/dev/null
+echo snd-virmidi | sudo tee /etc/modules-load.d/snd-virmidi.conf >/dev/null
+sudo modprobe snd-virmidi
+mkdir -p ~/qlcplus/auto-looks
+cp auto-looks/auto_looks.py ~/qlcplus/auto-looks/
+
+sudo cp qlcplus.service qlcplus-debug.service qlcplus-auto.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable qlcplus.service
-sudo systemctl restart qlcplus.service
+sudo systemctl enable qlcplus.service qlcplus-debug.service qlcplus-auto.service
+sudo systemctl restart qlcplus.service qlcplus-debug.service qlcplus-auto.service

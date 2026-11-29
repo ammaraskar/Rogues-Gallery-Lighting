@@ -105,7 +105,20 @@ There are no arm64 packages upstream, so they're built on the Pi with
 [qlcplus/install.sh](qlcplus/install.sh).
 
 There's no display or editor on the Pi: operate it from the web console at
-`http://192.168.1.81:9999`.
+`http://192.168.1.81:9999`. Beats come from a USB mic on the Pi (Audio-Technica
+AT2020USB+, via PipeWire): [aubio](https://aubio.org/) tracks them in
+[qlcplus/auto-looks](qlcplus/auto-looks/auto_looks.py) and sends each one to QLC+
+as MIDI clock on a virtual MIDI port (`snd-virmidi`, "VirMIDI 5-0"), which drives
+all the beat-synced chases. QLC+'s own audio beat detection kept losing the beat.
+To check the mic level and the beats QLC+ detects, open "Mic debug" in the web
+console's top bar (`http://192.168.1.81:9997`).
+
+The "Music Reactive (may strobe)" button (FX) hands the looks to
+[qlcplus/auto-looks](qlcplus/auto-looks/auto_looks.py), which switches them with
+the music's intensity (detection ported from
+[scheb/sound-to-light-osc](https://github.com/scheb/sound-to-light-osc), MIT):
+calm → Rainbow + Sweep slow, normal → Beat colours + Sweep beat, intense → Beat
+colours + Scissor beat + a strobe burst, pause → Warm.
 
 The workspace is `~/qlcplus/rogues-gallery.qxw` on the Pi. It sends universe 1
 as **unicast** sACN to the node (192.168.1.80). To change it, edit a copy in

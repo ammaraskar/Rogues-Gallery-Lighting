@@ -7,6 +7,16 @@ NODE_IP = "192.168.1.80"
 
 # Fixture IDs. Left pipe = PAR 1 + Spider 1, right pipe = PAR 2 + Spider 2.
 PAR_L, PAR_R, SP_L, SP_R = 0, 1, 2, 3
+# Beat probe: dummy 1-channel fixture on universe 2 (no output) that a beat-tempo
+# chase toggles on every beat, so qlcplus/mic-debug can see QLC+'s real beats.
+PROBE, PROBE_UNIVERSE = 4, 1
+# Auto looks flag: another dummy channel there, set by the "Music Reactive" button.
+# qlcplus/auto-looks only switches looks while that button is on.
+AUTOFLAG = 5
+# Beats come from qlcplus/auto-looks (aubio) as MIDI clock on the snd-virmidi
+# port, card pinned to 5 in /etc/modprobe.d. QLC+ matches by UID (ALSA client 36
+# << 8 | port 0), then by port name. BeatGenerator "Plugin" = follow that clock.
+MIDI_CLOCK_PORT, MIDI_CLOCK_UID = "VirMIDI 5-0", 36 << 8
 PARS, SPIDERS = (PAR_L, PAR_R), (SP_L, SP_R)
 LEFT, RIGHT = (PAR_L, SP_L), (PAR_R, SP_R)
 
@@ -64,14 +74,18 @@ def scene(name, values, path, fade=0):
     return i
 
 
-def chaser(name, steps, path, fade, duration):
+def chaser(name, steps, path, fade, duration, beats=False):
+    """fade/duration are ms, or with beats=True thousandths of a beat (1000 = 1 beat),
+    following the beat generator (audio beat detection from the Pi's USB mic)."""
     i = fid()
     body = "".join(
         f'   <Step Number="{n}" FadeIn="0" Hold="0" FadeOut="0">{s}</Step>\n' for n, s in enumerate(steps)
     )
+    tempo = "   <Tempo>Beats</Tempo>\n" if beats else ""
     functions.append(
         f'  <Function ID="{i}" Type="Chaser" Name={quoteattr(name)} Path={quoteattr(path)}>\n'
-        f'   <Speed FadeIn="{fade}" FadeOut="{fade}" Duration="{duration}"/>\n'
+        + tempo
+        + f'   <Speed FadeIn="{fade}" FadeOut="{fade}" Duration="{duration}"/>\n'
         f"   <Direction>Forward</Direction>\n   <RunOrder>Loop</RunOrder>\n"
         f'   <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>\n{body}  </Function>\n'
     )
@@ -111,7 +125,14 @@ purple_cyan = scene("L purple / R cyan", split("Purple", "Cyan"), "Split", LOOK_
 # when a step starts, that button lights up and its solo frame stops everything
 # else, including the chase itself.
 step = lambda name, values: scene(name, values, "Chase steps")
-rainbow = chaser("Rainbow", [step(f"Rainbow {n}", colour(C[n])) for n in ["Red", "Amber", "Green", "Cyan", "Blue", "Purple", "Pink"]], "Chases", 2000, 4000)
+rainbow_steps = {n: step(f"Rainbow {n}", colour(C[n])) for n in ["Red", "Amber", "Green", "Cyan", "Blue", "Purple", "Pink"]}
+rainbow = chaser("Rainbow", list(rainbow_steps.values()), "Chases", 2000, 4000)
+# A new colour on every detected beat (1/8-beat fade), ordered for contrast.
+beat_colours = chaser(
+    "Beat colours",
+    [rainbow_steps[n] for n in ["Red", "Blue", "Green", "Purple", "Amber", "Cyan", "Pink"]],
+    "Chases", 125, 1000, beats=True,
+)
 pingpong = chaser("Ping-pong", [step("Left purple", colour(C["Purple"], LEFT)), step("Right purple", colour(C["Purple"], RIGHT))], "Chases", 150, 700)
 swap = chaser("Swap", [step("Swap L red / R blue", split("Red", "Blue")), step("Swap L blue / R red", split("Blue", "Red"))], "Chases", 1500, 3500)
 
@@ -126,22 +147,25 @@ scissor_steps = [scene("Scissor A", tilt(LO, HI), "Spiders"), scene("Scissor B",
 SPEEDS = {"slow": 6000, "med": 3000, "fast": 1200}
 sweeps = {s: chaser(f"Sweep {s}", sweep_steps, "Spiders", ms, ms) for s, ms in SPEEDS.items()}
 scissors = {s: chaser(f"Scissor {s}", scissor_steps, "Spiders", ms, ms) for s, ms in SPEEDS.items()}
+# Beat-synced: glide the whole step (fade = duration = 1 beat), so the heads
+# reverse on every detected beat. Fast tempos may outrun the tilt motors, which
+# just shortens the swing.
+sweep_beat = chaser("Sweep beat", sweep_steps, "Spiders", 1000, 1000, beats=True)
+scissor_beat = chaser("Scissor beat", scissor_steps, "Spiders", 1000, 1000, beats=True)
 
 strobe = scene("Strobe", {**{f: {5: 200} for f in PARS}, **{f: {3: 200} for f in SPIDERS}}, "FX")
+# Not on the console: the mic debug page starts it (and restarts it after All off).
+beat_probe = chaser(
+    "Beat probe",
+    [scene("Beat probe off", {PROBE: {0: 0}}, "Debug"), scene("Beat probe on", {PROBE: {0: 255}}, "Debug")],
+    "Debug", 0, 1000, beats=True,
+)
+auto_flag = scene("Music reactive", {AUTOFLAG: {0: 255}}, "Auto")
 # PAR built-in "jump change, 16 colours" (ch6 101-150), speed on ch7. No fade:
 # fading ch6 would pass through the High CRI / fixed-colour ranges. ch6 is forced
 # HTP, so this overrides any look or house setting while it's on.
 JUMP_SPEED = 100  # 0 slow .. 255 fast, untuned
 colour_jump = scene("Colour jump", {f: {0: 255, 6: 125, 7: JUMP_SPEED} for f in PARS}, "FX")
-# Fixtures' own sound-to-light from their built-in mics. PAR ch6 251-255 = sound,
-# ch7 = program (SU09, 16 colours, is the top range); spider ch12 250-255 = sound,
-# random. Both effect channels are forced HTP so this wins over any look and drops
-# back to 0 when it stops. No fade: spider ch12 200-249 is "reset (hold 3 s)".
-sound = scene(
-    "Sound reactive",
-    {**{f: {0: 255, 6: 253, 7: 255} for f in PARS}, **{f: {2: 255, 12: 252} for f in SPIDERS}},
-    "FX",
-)
 
 # ---------------- Virtual console ----------------
 _next_wid = 0
@@ -244,17 +268,24 @@ for i, s in enumerate(SPEEDS):
     spiders.append(button(f"Sweep\n{s}", col(i), row(0), sweeps[s], bg=0x546E7A))
     spiders.append(button(f"Scissor\n{s}", col(i), row(1), scissors[s], bg=0x455A64))
 spiders += [
-    slider("Left tilt", col(3) + 5, TOP, "Level", 128, [(SP_L, 0), (SP_L, 1)], monitor=True),
-    slider("Right tilt", col(3) + 105, TOP, "Level", 128, [(SP_R, 0), (SP_R, 1)], monitor=True),
+    button("Sweep\nbeat", col(3), row(0), sweep_beat, bg=0x00897B),
+    button("Scissor\nbeat", col(3), row(1), scissor_beat, bg=0x00796B),
+    slider("Left tilt", col(4) + 5, TOP, "Level", 128, [(SP_L, 0), (SP_L, 1)], monitor=True),
+    slider("Right tilt", col(4) + 105, TOP, "Level", 128, [(SP_R, 0), (SP_R, 1)], monitor=True),
 ]
-spiders_w, spiders_h = col(3) + 105 + 90 + 10, TOP + 220 + 15
+spiders_w, spiders_h = col(4) + 105 + 90 + 10, TOP + 220 + 15
 fx = [
     button("Strobe\n(hold)", col(0), row(0), strobe, action="Flash", bg=0xFFFFFF),
     button("Colour\njump", col(1), row(0), colour_jump, bg=0xFFD54F),
-    button("Sound\nreactive", col(2), row(0), sound, bg=0x26A69A),
-    button("All off", col(3), row(0), action="StopAll", bg=0x212121),
+    # Not in the Looks solo frame (by request), so it layers on a running look:
+    # colours mix (HTP), and High CRI house keeps the PARs white.
+    button("Beat\ncolours", col(2), row(0), beat_colours, bg=0x00897B),
+    # Hands looks to qlcplus/auto-looks (calm/normal/intense/pause). All off stops it too.
+    # Caption must match MUSIC_BUTTON in auto-looks/auto_looks.py (newlines -> spaces).
+    button("Music Reactive\n(may strobe)", col(3), row(0), auto_flag, bg=0x7E57C2),
+    button("All off", col(4), row(0), action="StopAll", bg=0x212121),
 ]
-fx_w = col(4) + 5
+fx_w = col(5) + 5
 
 # House and Looks share one solo frame so a look replaces the house setting (and
 # vice versa). They can't layer: house puts the PARs in High CRI mode via the
@@ -275,11 +306,13 @@ vc = (
     + frame("SoloFrame", "Spiders", 10 + fx_w + 10, row2_y, spiders_w, spiders_h, spiders)
 )
 
-fixtures = [
-    ("Betopper", "LPC120", "8 Channel", PAR_L, "PAR 1 (left)", 0, 8),
-    ("Betopper", "LPC120", "8 Channel", PAR_R, "PAR 2 (right)", 8, 8),
-    ("Betopper", "LM30A Mini Spider", "13 Channel", SP_L, "Spider 1 (left)", 16, 13),
-    ("Betopper", "LM30A Mini Spider", "13 Channel", SP_R, "Spider 2 (right)", 29, 13),
+fixtures = [  # (manufacturer, model, mode, id, name, universe, address, channels)
+    ("Betopper", "LPC120", "8 Channel", PAR_L, "PAR 1 (left)", 0, 0, 8),
+    ("Betopper", "LPC120", "8 Channel", PAR_R, "PAR 2 (right)", 0, 8, 8),
+    ("Betopper", "LM30A Mini Spider", "13 Channel", SP_L, "Spider 1 (left)", 0, 16, 13),
+    ("Betopper", "LM30A Mini Spider", "13 Channel", SP_R, "Spider 2 (right)", 0, 29, 13),
+    ("Rogues Gallery", "Beat Probe", "1 Channel", PROBE, "Beat probe", PROBE_UNIVERSE, 0, 1),
+    ("Rogues Gallery", "Beat Probe", "1 Channel", AUTOFLAG, "Auto looks flag", PROBE_UNIVERSE, 1, 1),
 ]
 # QLC+ holds LTP channels at their last value when nothing drives them. Force HTP
 # on channels that must fall back to 0 when a look/flash stops:
@@ -288,9 +321,11 @@ fixtures = [
 FORCED_HTP = {PAR_L: "5,6", PAR_R: "5,6", SP_L: "3,12", SP_R: "3,12"}
 fixture_xml = "".join(
     f"  <Fixture>\n   <Manufacturer>{m}</Manufacturer>\n   <Model>{escape(mo)}</Model>\n   <Mode>{md}</Mode>\n"
-    f"   <ID>{i}</ID>\n   <Name>{escape(n)}</Name>\n   <Universe>0</Universe>\n   <Address>{a}</Address>\n"
-    f"   <Channels>{c}</Channels>\n   <ForcedHTP>{FORCED_HTP[i]}</ForcedHTP>\n  </Fixture>\n"
-    for m, mo, md, i, n, a, c in fixtures
+    f"   <ID>{i}</ID>\n   <Name>{escape(n)}</Name>\n   <Universe>{u}</Universe>\n   <Address>{a}</Address>\n"
+    f"   <Channels>{c}</Channels>\n"
+    + (f"   <ForcedHTP>{FORCED_HTP[i]}</ForcedHTP>\n" if i in FORCED_HTP else "")
+    + "  </Fixture>\n"
+    for m, mo, md, i, n, u, a, c in fixtures
 )
 
 
@@ -334,11 +369,14 @@ out = f"""<?xml version="1.0" encoding="UTF-8"?>
  </Creator>
  <Engine>
   <InputOutputMap>
-   <BeatGenerator BeatType="Disabled" BPM="0"/>
+   <BeatGenerator BeatType="Plugin" BPM="0"/>
    <Universe Name="House" ID="0">
     <Output Plugin="E1.31" UID="{PI_IP}" Line="1">
      <PluginParameters multicast="0" ucastIP="{NODE_IP}" universe="1" transmitMode="Full" priority="100"/>
     </Output>
+   </Universe>
+   <Universe Name="Beat clock + probe (no output)" ID="{PROBE_UNIVERSE}">
+    <Input Plugin="MIDI" UID="{MIDI_CLOCK_UID}" Name="{MIDI_CLOCK_PORT}" Line="0"/>
    </Universe>
   </InputOutputMap>
 {fixture_xml}{group(0, "Left pipe", PAR_L, SP_L)}{group(1, "Right pipe", PAR_R, SP_R)}{"".join(functions)}{monitor_xml} </Engine>

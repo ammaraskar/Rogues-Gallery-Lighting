@@ -8,11 +8,14 @@
  </Creator>
  <Engine>
   <InputOutputMap>
-   <BeatGenerator BeatType="Disabled" BPM="0"/>
+   <BeatGenerator BeatType="Plugin" BPM="0"/>
    <Universe Name="House" ID="0">
     <Output Plugin="E1.31" UID="192.168.1.55" Line="1">
      <PluginParameters multicast="0" ucastIP="192.168.1.80" universe="1" transmitMode="Full" priority="100"/>
     </Output>
+   </Universe>
+   <Universe Name="Beat clock + probe (no output)" ID="1">
+    <Input Plugin="MIDI" UID="9216" Name="VirMIDI 5-0" Line="0"/>
    </Universe>
   </InputOutputMap>
   <Fixture>
@@ -58,6 +61,26 @@
    <Address>29</Address>
    <Channels>13</Channels>
    <ForcedHTP>3,12</ForcedHTP>
+  </Fixture>
+  <Fixture>
+   <Manufacturer>Rogues Gallery</Manufacturer>
+   <Model>Beat Probe</Model>
+   <Mode>1 Channel</Mode>
+   <ID>4</ID>
+   <Name>Beat probe</Name>
+   <Universe>1</Universe>
+   <Address>0</Address>
+   <Channels>1</Channels>
+  </Fixture>
+  <Fixture>
+   <Manufacturer>Rogues Gallery</Manufacturer>
+   <Model>Beat Probe</Model>
+   <Mode>1 Channel</Mode>
+   <ID>5</ID>
+   <Name>Auto looks flag</Name>
+   <Universe>1</Universe>
+   <Address>1</Address>
+   <Channels>1</Channels>
   </Fixture>
   <FixtureGroup ID="0">
    <Name>Left pipe</Name>
@@ -225,132 +248,178 @@
    <Step Number="5" FadeIn="0" Hold="0" FadeOut="0">19</Step>
    <Step Number="6" FadeIn="0" Hold="0" FadeOut="0">20</Step>
   </Function>
-  <Function ID="22" Type="Scene" Name="Left purple" Path="Chase steps">
+  <Function ID="22" Type="Chaser" Name="Beat colours" Path="Chases">
+   <Tempo>Beats</Tempo>
+   <Speed FadeIn="125" FadeOut="125" Duration="1000"/>
+   <Direction>Forward</Direction>
+   <RunOrder>Loop</RunOrder>
+   <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">14</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">18</Step>
+   <Step Number="2" FadeIn="0" Hold="0" FadeOut="0">16</Step>
+   <Step Number="3" FadeIn="0" Hold="0" FadeOut="0">19</Step>
+   <Step Number="4" FadeIn="0" Hold="0" FadeOut="0">15</Step>
+   <Step Number="5" FadeIn="0" Hold="0" FadeOut="0">17</Step>
+   <Step Number="6" FadeIn="0" Hold="0" FadeOut="0">20</Step>
+  </Function>
+  <Function ID="23" Type="Scene" Name="Left purple" Path="Chase steps">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="0">0,255,1,150,2,0,3,255,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,150,5,0,6,255,7,0,8,0,9,255,10,0,11,150</FixtureVal>
   </Function>
-  <Function ID="23" Type="Scene" Name="Right purple" Path="Chase steps">
+  <Function ID="24" Type="Scene" Name="Right purple" Path="Chase steps">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="1">0,255,1,150,2,0,3,255,4,0,6,0</FixtureVal>
    <FixtureVal ID="3">2,255,4,150,5,0,6,255,7,0,8,0,9,255,10,0,11,150</FixtureVal>
   </Function>
-  <Function ID="24" Type="Chaser" Name="Ping-pong" Path="Chases">
+  <Function ID="25" Type="Chaser" Name="Ping-pong" Path="Chases">
    <Speed FadeIn="150" FadeOut="150" Duration="700"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
    <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
-   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">22</Step>
-   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">23</Step>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">23</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">24</Step>
   </Function>
-  <Function ID="25" Type="Scene" Name="Swap L red / R blue" Path="Chase steps">
+  <Function ID="26" Type="Scene" Name="Swap L red / R blue" Path="Chase steps">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="0">0,255,1,255,2,0,3,0,4,0,6,0</FixtureVal>
    <FixtureVal ID="1">0,255,1,0,2,0,3,255,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,255,5,0,6,0,7,0,8,0,9,0,10,0,11,255</FixtureVal>
    <FixtureVal ID="3">2,255,4,0,5,0,6,255,7,0,8,0,9,255,10,0,11,0</FixtureVal>
   </Function>
-  <Function ID="26" Type="Scene" Name="Swap L blue / R red" Path="Chase steps">
+  <Function ID="27" Type="Scene" Name="Swap L blue / R red" Path="Chase steps">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="0">0,255,1,0,2,0,3,255,4,0,6,0</FixtureVal>
    <FixtureVal ID="1">0,255,1,255,2,0,3,0,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,0,5,0,6,255,7,0,8,0,9,255,10,0,11,0</FixtureVal>
    <FixtureVal ID="3">2,255,4,255,5,0,6,0,7,0,8,0,9,0,10,0,11,255</FixtureVal>
   </Function>
-  <Function ID="27" Type="Chaser" Name="Swap" Path="Chases">
+  <Function ID="28" Type="Chaser" Name="Swap" Path="Chases">
    <Speed FadeIn="1500" FadeOut="1500" Duration="3500"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
    <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
-   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">25</Step>
-   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">26</Step>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">26</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">27</Step>
   </Function>
-  <Function ID="28" Type="Scene" Name="Tilt low" Path="Spiders">
+  <Function ID="29" Type="Scene" Name="Tilt low" Path="Spiders">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="2">0,40,1,40</FixtureVal>
    <FixtureVal ID="3">0,40,1,40</FixtureVal>
   </Function>
-  <Function ID="29" Type="Scene" Name="Tilt high" Path="Spiders">
+  <Function ID="30" Type="Scene" Name="Tilt high" Path="Spiders">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="2">0,215,1,215</FixtureVal>
    <FixtureVal ID="3">0,215,1,215</FixtureVal>
   </Function>
-  <Function ID="30" Type="Scene" Name="Scissor A" Path="Spiders">
+  <Function ID="31" Type="Scene" Name="Scissor A" Path="Spiders">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="2">0,40,1,215</FixtureVal>
    <FixtureVal ID="3">0,40,1,215</FixtureVal>
   </Function>
-  <Function ID="31" Type="Scene" Name="Scissor B" Path="Spiders">
+  <Function ID="32" Type="Scene" Name="Scissor B" Path="Spiders">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="2">0,215,1,40</FixtureVal>
    <FixtureVal ID="3">0,215,1,40</FixtureVal>
   </Function>
-  <Function ID="32" Type="Chaser" Name="Sweep slow" Path="Spiders">
+  <Function ID="33" Type="Chaser" Name="Sweep slow" Path="Spiders">
    <Speed FadeIn="6000" FadeOut="6000" Duration="6000"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
    <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
-   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">28</Step>
-   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">29</Step>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">29</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">30</Step>
   </Function>
-  <Function ID="33" Type="Chaser" Name="Sweep med" Path="Spiders">
+  <Function ID="34" Type="Chaser" Name="Sweep med" Path="Spiders">
    <Speed FadeIn="3000" FadeOut="3000" Duration="3000"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
    <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
-   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">28</Step>
-   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">29</Step>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">29</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">30</Step>
   </Function>
-  <Function ID="34" Type="Chaser" Name="Sweep fast" Path="Spiders">
+  <Function ID="35" Type="Chaser" Name="Sweep fast" Path="Spiders">
    <Speed FadeIn="1200" FadeOut="1200" Duration="1200"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
    <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
-   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">28</Step>
-   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">29</Step>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">29</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">30</Step>
   </Function>
-  <Function ID="35" Type="Chaser" Name="Scissor slow" Path="Spiders">
+  <Function ID="36" Type="Chaser" Name="Scissor slow" Path="Spiders">
    <Speed FadeIn="6000" FadeOut="6000" Duration="6000"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
    <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
-   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">30</Step>
-   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">31</Step>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">31</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">32</Step>
   </Function>
-  <Function ID="36" Type="Chaser" Name="Scissor med" Path="Spiders">
+  <Function ID="37" Type="Chaser" Name="Scissor med" Path="Spiders">
    <Speed FadeIn="3000" FadeOut="3000" Duration="3000"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
    <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
-   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">30</Step>
-   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">31</Step>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">31</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">32</Step>
   </Function>
-  <Function ID="37" Type="Chaser" Name="Scissor fast" Path="Spiders">
+  <Function ID="38" Type="Chaser" Name="Scissor fast" Path="Spiders">
    <Speed FadeIn="1200" FadeOut="1200" Duration="1200"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
    <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
-   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">30</Step>
-   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">31</Step>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">31</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">32</Step>
   </Function>
-  <Function ID="38" Type="Scene" Name="Strobe" Path="FX">
+  <Function ID="39" Type="Chaser" Name="Sweep beat" Path="Spiders">
+   <Tempo>Beats</Tempo>
+   <Speed FadeIn="1000" FadeOut="1000" Duration="1000"/>
+   <Direction>Forward</Direction>
+   <RunOrder>Loop</RunOrder>
+   <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">29</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">30</Step>
+  </Function>
+  <Function ID="40" Type="Chaser" Name="Scissor beat" Path="Spiders">
+   <Tempo>Beats</Tempo>
+   <Speed FadeIn="1000" FadeOut="1000" Duration="1000"/>
+   <Direction>Forward</Direction>
+   <RunOrder>Loop</RunOrder>
+   <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">31</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">32</Step>
+  </Function>
+  <Function ID="41" Type="Scene" Name="Strobe" Path="FX">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="0">5,200</FixtureVal>
    <FixtureVal ID="1">5,200</FixtureVal>
    <FixtureVal ID="2">3,200</FixtureVal>
    <FixtureVal ID="3">3,200</FixtureVal>
   </Function>
-  <Function ID="39" Type="Scene" Name="Colour jump" Path="FX">
+  <Function ID="42" Type="Scene" Name="Beat probe off" Path="Debug">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="4">0,0</FixtureVal>
+  </Function>
+  <Function ID="43" Type="Scene" Name="Beat probe on" Path="Debug">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="4">0,255</FixtureVal>
+  </Function>
+  <Function ID="44" Type="Chaser" Name="Beat probe" Path="Debug">
+   <Tempo>Beats</Tempo>
+   <Speed FadeIn="0" FadeOut="0" Duration="1000"/>
+   <Direction>Forward</Direction>
+   <RunOrder>Loop</RunOrder>
+   <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">42</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">43</Step>
+  </Function>
+  <Function ID="45" Type="Scene" Name="Music reactive" Path="Auto">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="5">0,255</FixtureVal>
+  </Function>
+  <Function ID="46" Type="Scene" Name="Colour jump" Path="FX">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="0">0,255,6,125,7,100</FixtureVal>
    <FixtureVal ID="1">0,255,6,125,7,100</FixtureVal>
-  </Function>
-  <Function ID="40" Type="Scene" Name="Sound reactive" Path="FX">
-   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
-   <FixtureVal ID="0">0,255,6,253,7,255</FixtureVal>
-   <FixtureVal ID="1">0,255,6,253,7,255</FixtureVal>
-   <FixtureVal ID="2">2,255,12,252</FixtureVal>
-   <FixtureVal ID="3">2,255,12,252</FixtureVal>
   </Function>
   <Monitor DisplayMode="1" ShowLabels="1">
    <ChannelStyle>0</ChannelStyle>
@@ -372,7 +441,7 @@
     <BackgroundImage>None</BackgroundImage>
     <Font>Default</Font>
    </Appearance>
-   <SoloFrame Caption="House &amp; looks (one at a time)" ID="34">
+   <SoloFrame Caption="House &amp; looks (one at a time)" ID="37">
     <WindowState Visible="True" X="10" Y="10" Width="1410" Height="310"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
@@ -388,7 +457,7 @@
     <Collapsed>False</Collapsed>
     <Disabled>False</Disabled>
    <Mixing>False</Mixing>
-   <Frame Caption="House" ID="32">
+   <Frame Caption="House" ID="35">
     <WindowState Visible="True" X="10" Y="40" Width="345" Height="260"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
@@ -469,7 +538,7 @@
      </Level>
     </Slider>
    </Frame>
-   <Frame Caption="Looks" ID="33">
+   <Frame Caption="Looks" ID="36">
     <WindowState Visible="True" X="365" Y="40" Width="1035" Height="260"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
@@ -636,7 +705,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="24"/>
+     <Function ID="25"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -649,7 +718,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="27"/>
+     <Function ID="28"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -668,8 +737,8 @@
     </Slider>
    </Frame>
    </SoloFrame>
-   <Frame Caption="FX" ID="35">
-    <WindowState Visible="True" X="10" Y="330" Width="475" Height="125"/>
+   <Frame Caption="FX" ID="38">
+    <WindowState Visible="True" X="10" Y="330" Width="590" Height="125"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
      <ForegroundColor>Default</ForegroundColor>
@@ -683,7 +752,7 @@
     <ShowEnableButton>False</ShowEnableButton>
     <Collapsed>False</Collapsed>
     <Disabled>False</Disabled>
-    <Button Caption="Strobe&#10;(hold)" ID="28" Icon="">
+    <Button Caption="Strobe&#10;(hold)" ID="30" Icon="">
      <WindowState Visible="True" X="10" Y="40" Width="110" Height="70"/>
      <Appearance>
       <FrameStyle>None</FrameStyle>
@@ -692,11 +761,11 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="38"/>
+     <Function ID="41"/>
      <Action>Flash</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
-    <Button Caption="Colour&#10;jump" ID="29" Icon="">
+    <Button Caption="Colour&#10;jump" ID="31" Icon="">
      <WindowState Visible="True" X="125" Y="40" Width="110" Height="70"/>
      <Appearance>
       <FrameStyle>None</FrameStyle>
@@ -705,25 +774,38 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="39"/>
+     <Function ID="46"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
-    <Button Caption="Sound&#10;reactive" ID="30" Icon="">
+    <Button Caption="Beat&#10;colours" ID="32" Icon="">
      <WindowState Visible="True" X="240" Y="40" Width="110" Height="70"/>
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
-      <BackgroundColor>4280723098</BackgroundColor>
+      <BackgroundColor>4278225275</BackgroundColor>
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="40"/>
+     <Function ID="22"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
-    <Button Caption="All off" ID="31" Icon="">
+    <Button Caption="Music Reactive&#10;(may strobe)" ID="33" Icon="">
      <WindowState Visible="True" X="355" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4286470082</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="45"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="All off" ID="34" Icon="">
+     <WindowState Visible="True" X="470" Y="40" Width="110" Height="70"/>
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>4294967295</ForegroundColor>
@@ -735,8 +817,8 @@
      <Intensity Adjust="False">100</Intensity>
     </Button>
    </Frame>
-   <SoloFrame Caption="Spiders" ID="36">
-    <WindowState Visible="True" X="495" Y="330" Width="560" Height="275"/>
+   <SoloFrame Caption="Spiders" ID="39">
+    <WindowState Visible="True" X="610" Y="330" Width="675" Height="275"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
      <ForegroundColor>Default</ForegroundColor>
@@ -760,7 +842,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="32"/>
+     <Function ID="33"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -773,7 +855,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="35"/>
+     <Function ID="36"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -786,7 +868,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="33"/>
+     <Function ID="34"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -799,7 +881,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="36"/>
+     <Function ID="37"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -812,7 +894,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="34"/>
+     <Function ID="35"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -825,12 +907,38 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="37"/>
+     <Function ID="38"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
-    <Slider Caption="Left tilt" ID="26" WidgetStyle="Slider" InvertedAppearance="false" CatchValues="true">
-     <WindowState Visible="True" X="360" Y="40" Width="90" Height="220"/>
+    <Button Caption="Sweep&#10;beat" ID="26" Icon="">
+     <WindowState Visible="True" X="355" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4278225275</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="39"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Scissor&#10;beat" ID="27" Icon="">
+     <WindowState Visible="True" X="355" Y="115" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4278221163</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="40"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Slider Caption="Left tilt" ID="28" WidgetStyle="Slider" InvertedAppearance="false" CatchValues="true">
+     <WindowState Visible="True" X="475" Y="40" Width="90" Height="220"/>
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>Default</ForegroundColor>
@@ -844,8 +952,8 @@
       <Channel Fixture="2">1</Channel>
      </Level>
     </Slider>
-    <Slider Caption="Right tilt" ID="27" WidgetStyle="Slider" InvertedAppearance="false" CatchValues="true">
-     <WindowState Visible="True" X="460" Y="40" Width="90" Height="220"/>
+    <Slider Caption="Right tilt" ID="29" WidgetStyle="Slider" InvertedAppearance="false" CatchValues="true">
+     <WindowState Visible="True" X="575" Y="40" Width="90" Height="220"/>
      <Appearance>
       <FrameStyle>None</FrameStyle>
       <ForegroundColor>Default</ForegroundColor>

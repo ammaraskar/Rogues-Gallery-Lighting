@@ -1,0 +1,17 @@
+# Mic & beat debug page: http://<pi>:9997 (linked from the QLC+ web console).
+# Records the mic only while the page is open.
+[Unit]
+Description=QLC+ mic and beat debug page
+Wants=user@1000.service
+After=network-online.target user@1000.service qlcplus.service
+
+[Service]
+User=ammar
+# PipeWire's PulseAudio socket lives in ammar's runtime dir (see qlcplus.service).
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+ExecStart=/usr/bin/python3 /home/ammar/qlcplus/mic-debug/server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mic &amp; beat debug</title>
+<style>
+  :root { --bg:#16181d; --card:#20232a; --line:#2e323b; --text:#e6e8ec; --dim:#9aa1ad;
+          --good:#3ecf8e; --hot:#f5a524; --bad:#f2555a; --accent:#5b8def; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:12px 16px;
+           border-bottom:1px solid var(--line); }
+  header h1 { font-size:17px; margin:0 auto 0 0; }
+  a.btn { color:var(--text); text-decoration:none; border:1px solid var(--line); padding:6px 12px;
+          border-radius:8px; background:var(--card); }
+  .chip { font-size:12px; padding:3px 9px; border-radius:99px; border:1px solid var(--line); color:var(--dim); }
+  .chip.ok { color:var(--good); border-color:var(--good); }
+  .chip.bad { color:var(--bad); border-color:var(--bad); }
+  main { display:grid; gap:14px; padding:14px; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 10px; }
+  .wide { grid-column:1 / -1; }
+  .meter { position:relative; height:30px; border-radius:6px; overflow:hidden;
+           background:linear-gradient(90deg, #26402f 0 70%, #4a3b1d 70% 90%, #4a2224 90% 100%); }
+  .meter .rms { position:absolute; inset:0 auto 0 0; background:rgba(230,232,236,.55); }
+  .meter .peak { position:absolute; top:0; bottom:0; width:3px; background:#fff; }
+  .scale { display:flex; justify-content:space-between; font-size:11px; color:var(--dim); margin-top:3px; }
+  .nums { display:flex; gap:22px; margin-top:12px; }
+  .num b { display:block; font-size:26px; font-variant-numeric:tabular-nums; }
+  .num span { font-size:12px; color:var(--dim); }
+  .verdict { margin-top:10px; font-weight:600; }
+  .beat-row { display:flex; align-items:center; gap:20px; }
+  .lamp { width:84px; height:84px; border-radius:50%; background:#2a2e36; border:2px solid var(--line);
+          transition:background .25s, box-shadow .25s; flex:none; }
+  .lamp.on { background:var(--accent); box-shadow:0 0 28px var(--accent); transition:none; }
+  .warn { margin-top:12px; padding:9px 12px; border-radius:8px; background:#4a2224; color:#ffd5d6; display:none; }
+  canvas { width:100%; height:180px; display:block; }
+  .legend { font-size:12px; color:var(--dim); margin-top:6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 4px 0 12px; vertical-align:-1px; }
+  p.help { color:var(--dim); font-size:13px; margin:10px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mic &amp; beat debug</h1>
+  <span class="chip" id="chipMic">mic</span>
+  <span class="chip" id="chipQlc">QLC+</span>
+  <span class="chip" id="chipProbe">beat probe</span>
+  <span class="chip" id="chipAuto">music reactive</span>
+  <a class="btn" id="consoleLink" href="#">← Console</a>
+</header>
+<main>
+  <section class="card">
+    <h2>Mic level</h2>
+    <div class="meter"><div class="rms" id="rmsBar"></div><div class="peak" id="peakBar"></div></div>
+    <div class="scale"><span>-60</span><span>-48</span><span>-36</span><span>-24</span><span>-12</span><span>-6</span><span>0 dBFS</span></div>
+    <div class="nums">
+      <div class="num"><b id="peakNum">–</b><span>peak dBFS</span></div>
+      <div class="num"><b id="rmsNum">–</b><span>rms dBFS</span></div>
+      <div class="num"><b id="clipNum">0</b><span>clipped samples (5 s)</span></div>
+    </div>
+    <div class="verdict" id="verdict">Waiting for audio…</div>
+    <p class="help">With music at normal volume, aim for peaks between −18 and −6 dBFS and no clipping.
+      Clipping flattens kick drums and makes QLC+ lose the beat.</p>
+  </section>
+
+  <section class="card">
+    <h2>QLC+ beat detection</h2>
+    <div class="beat-row">
+      <div class="lamp" id="lamp"></div>
+      <div class="nums" style="margin:0">
+        <div class="num"><b id="bpmQlc">–</b><span>beat clock tempo</span></div>
+        <div class="num"><b id="bpmBeats">–</b><span>BPM from beats</span></div>
+        <div class="num"><b id="since">–</b><span>since last beat</span></div>
+      </div>
+    </div>
+    <div class="nums">
+      <div class="num"><b id="autoState">–</b><span>music intensity</span></div>
+      <div class="num"><b id="autoOn">–</b><span>Music Reactive button</span></div>
+    </div>
+    <div class="warn" id="stuck">Music is playing but QLC+ isn't getting beats, so beat chases will look stuck.
+      Check the qlcplus-auto service (beat clock) is running.</div>
+    <p class="help">The lamp flashes on each beat QLC+ actually uses for beat-synced chases. Beats come
+      from the aubio beat clock (qlcplus-auto) over virtual MIDI; its tempo is logged every 10 s.</p>
+  </section>
+
+  <section class="card wide">
+    <h2>Last 30 seconds</h2>
+    <canvas id="hist"></canvas>
+    <div class="legend"><i style="background:#c9ced6"></i>peak<i style="background:#5f6673"></i>rms
+      <i style="background:var(--accent)"></i>QLC+ beat<i style="background:var(--bad)"></i>clipping
+      <i style="background:var(--hot)"></i>−6 dBFS</div>
+  </section>
+</main>
+<script>
+const host = location.hostname;
+document.getElementById("consoleLink").href = `${location.protocol}//${host}:9999/`;
+const $ = (id) => document.getElementById(id);
+const setChip = (id, ok, text) => { const c = $(id); c.className = "chip " + (ok ? "ok" : "bad"); c.textContent = text; };
+
+// ---- mic level + QLC+ tempo log (from this page's server) ----
+const levels = [];   // {t, peak, rms, clip}
+const beats = [];    // timestamps (ms)
+let lastLevelAt = 0;
+const es = new EventSource("/events");
+es.onmessage = (e) => {
+  const ev = JSON.parse(e.data);
+  if (ev.type === "level") {
+    lastLevelAt = performance.now();
+    levels.push({ t: Date.now(), ...ev });
+    while (levels.length && levels[0].t < Date.now() - 30000) levels.shift();
+    showLevel(ev);
+  } else if (ev.type === "bpm") {
+    $("bpmQlc").textContent = ev.bpm;
+  } else if (ev.type === "auto") {
+    const colours = { calm: "#5b8def", normal: "#3ecf8e", intense: "#f2555a", pause: "#9aa1ad" };
+    $("autoState").textContent = ev.state;
+    $("autoState").style.color = colours[ev.state] || "";
+    $("autoOn").textContent = ev.enabled ? "on" : "off";
+    setChip("chipAuto", ev.enabled, ev.enabled ? `music reactive: ${ev.state}` : "music reactive: off");
+  }
+};
+es.onerror = () => setChip("chipMic", false, "mic: no stream");
+
+const pct = (db) => Math.max(0, Math.min(100, (db + 60) / 60 * 100));
+function showLevel(ev) {
+  setChip("chipMic", true, "mic: live");
+  $("rmsBar").style.width = pct(ev.rms) + "%";
+  $("peakBar").style.left = `calc(${pct(ev.peak)}% - 3px)`;
+  $("peakNum").textContent = ev.peak.toFixed(1);
+  $("rmsNum").textContent = ev.rms.toFixed(1);
+  const recent = levels.filter((l) => l.t > Date.now() - 5000);
+  const clips = recent.reduce((n, l) => n + l.clip, 0);
+  const maxPeak = Math.max(...recent.map((l) => l.peak));
+  $("clipNum").textContent = clips;
+  const v = $("verdict");
+  if (clips) { v.textContent = "CLIPPING: move the mic further from the speakers"; v.style.color = "var(--bad)"; }
+  else if (maxPeak > -6) { v.textContent = "Hot: close to clipping"; v.style.color = "var(--hot)"; }
+  else if (maxPeak < -30) { v.textContent = "Quiet: little or no music reaching the mic"; v.style.color = "var(--dim)"; }
+  else { v.textContent = "Good level"; v.style.color = "var(--good)"; }
+}
+setInterval(() => { if (performance.now() - lastLevelAt > 2000) setChip("chipMic", false, "mic: silent stream"); }, 1000);
+
+// ---- QLC+ beats via the "Beat probe" (a dummy channel on universe 2 that a
+//      beat-tempo chase toggles on every beat) ----
+let ws, probeId = null, lastProbe = null;
+function connectQlc() {
+  ws = new WebSocket(`ws://${host}:9999/qlcplusWS`);
+  ws.onopen = () => { setChip("chipQlc", true, "QLC+: connected"); ws.send("QLC+API|getFunctionsList"); };
+  ws.onclose = () => { setChip("chipQlc", false, "QLC+: disconnected"); probeId = null; setTimeout(connectQlc, 2000); };
+  ws.onmessage = (e) => {
+    const p = e.data.split("|");
+    if (p[0] !== "QLC+API") return;
+    if (p[1] === "getFunctionsList") {
+      for (let i = 2; i + 1 < p.length; i += 2) if (p[i + 1] === "Beat probe") probeId = p[i];
+      if (probeId === null) setChip("chipProbe", false, "probe: missing from workspace");
+    } else if (p[1] === "getFunctionStatus") {
+      const running = p[2] === "Running";
+      setChip("chipProbe", running, running ? "probe: running" : "probe: restarting");
+      if (!running && probeId !== null) ws.send(`QLC+API|setFunctionStatus|${probeId}|1`);
+    } else if (p[1] === "getChannelsValues") {
+      const val = p[3];
+      if (lastProbe !== null && val !== lastProbe) onBeat();
+      lastProbe = val;
+    }
+  };
+}
+connectQlc();
+setInterval(() => { if (ws.readyState === 1) ws.send("QLC+API|getChannelsValues|2|1|1"); }, 40);
+setInterval(() => { if (ws.readyState === 1 && probeId !== null) ws.send(`QLC+API|getFunctionStatus|${probeId}`); }, 2000);
+
+function onBeat() {
+  const now = Date.now();
+  beats.push(now);
+  while (beats.length && beats[0] < now - 30000) beats.shift();
+  const lamp = $("lamp");
+  lamp.classList.add("on");
+  setTimeout(() => lamp.classList.remove("on"), 90);
+  const iv = beats.slice(-9).map((t, i, a) => (i ? t - a[i - 1] : null)).filter(Boolean).sort((a, b) => a - b);
+  if (iv.length >= 3) $("bpmBeats").textContent = Math.round(60000 / iv[Math.floor(iv.length / 2)]);
+}
+setInterval(() => {
+  const last = beats[beats.length - 1];
+  const since = last ? (Date.now() - last) / 1000 : null;
+  $("since").textContent = since === null ? "–" : since < 10 ? since.toFixed(1) + " s" : Math.round(since) + " s";
+  const recent = levels.filter((l) => l.t > Date.now() - 3000);
+  const music = recent.length && Math.max(...recent.map((l) => l.rms)) > -40;
+  $("stuck").style.display = music && (since === null || since > 2.5) ? "block" : "none";
+}, 200);
+
+// ---- 30 s history graph ----
+const cv = $("hist"), ctx = cv.getContext("2d");
+function draw() {
+  const w = cv.width = cv.clientWidth * devicePixelRatio, h = cv.height = cv.clientHeight * devicePixelRatio;
+  const now = Date.now(), x = (t) => w - (now - t) / 30000 * w, y = (db) => h - pct(db) / 100 * h;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = "#2e323b"; ctx.lineWidth = 1;
+  for (const db of [-48, -36, -24, -12]) { ctx.beginPath(); ctx.moveTo(0, y(db)); ctx.lineTo(w, y(db)); ctx.stroke(); }
+  ctx.strokeStyle = "#f5a524"; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(0, y(-6)); ctx.lineTo(w, y(-6)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(91,141,239,.8)";
+  for (const t of beats) ctx.fillRect(x(t) - devicePixelRatio, 0, 2 * devicePixelRatio, h);
+  if (levels.length > 1) {
+    ctx.fillStyle = "#5f6673"; ctx.beginPath(); ctx.moveTo(x(levels[0].t), h);
+    for (const l of levels) ctx.lineTo(x(l.t), y(l.rms));
+    ctx.lineTo(x(levels[levels.length - 1].t), h); ctx.fill();
+    ctx.strokeStyle = "#c9ced6"; ctx.lineWidth = 1.5 * devicePixelRatio; ctx.beginPath();
+    levels.forEach((l, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, x(l.t), y(l.peak))); ctx.stroke();
+    ctx.fillStyle = "#f2555a";
+    for (const l of levels) if (l.clip) ctx.fillRect(x(l.t) - 2, 0, 4 * devicePixelRatio, 8 * devicePixelRatio);
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

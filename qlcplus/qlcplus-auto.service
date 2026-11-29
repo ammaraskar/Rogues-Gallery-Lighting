@@ -1,0 +1,19 @@
+# Music analysis for QLC+ from the USB mic: the beat clock (aubio beats sent to
+# QLC+ as MIDI clock on VirMIDI 5-0; always on) and automatic looks (only while
+# the "Music Reactive (may strobe)" console button is on).
+[Unit]
+Description=QLC+ beat clock and automatic looks from the mic
+Wants=user@1000.service
+After=network-online.target user@1000.service qlcplus.service
+
+[Service]
+User=ammar
+# PipeWire's PulseAudio socket lives in ammar's runtime dir (see qlcplus.service).
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /home/ammar/qlcplus/auto-looks/auto_looks.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

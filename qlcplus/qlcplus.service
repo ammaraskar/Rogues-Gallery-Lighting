@@ -3,8 +3,10 @@
 # Install: see qlcplus/install.sh
 [Unit]
 Description=QLC+ lighting controller
-Wants=network-online.target
-After=network-online.target
+# user@1000 runs ammar's PipeWire (lingering keeps it up without a login): QLC+
+# reads the USB mic through its PulseAudio socket for audio beat detection.
+Wants=network-online.target user@1000.service
+After=network-online.target user@1000.service
 
 [Service]
 User=ammar
@@ -13,6 +15,7 @@ WorkingDirectory=/home/ammar/qlcplus
 # No GPU there either, so render the QML UI in software (and no 3D view).
 Environment=QT_QPA_PLATFORM=offscreen
 Environment=QT_QUICK_BACKEND=software
+Environment=XDG_RUNTIME_DIR=/run/user/1000
 # The E1.31 plugin picks its network interfaces once at startup, so wait for a
 # non-loopback IPv4 address (Wi-Fi can come up after network-online.target).
 ExecStartPre=/bin/sh -c 'for i in $(seq 60); do ip -4 -o addr show scope global | grep -q inet && exit 0; sleep 1; done; exit 0'
