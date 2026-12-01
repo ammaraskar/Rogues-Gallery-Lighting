@@ -131,6 +131,7 @@ and `sudo systemctl restart qlcplus`.
 * 1× [PKnight CR041R MK II](#pknight-cr041r-mk-ii): 4-port sACN/Art-Net ⇄ DMX node
 * 2× [Betopper LPC120 120W RGBW Par](#betopper-lpc120-120w-rgbw-par)
 * 2× [Betopper LM30A 8x3W RGBW Mini Spider Moving Head](#betopper-lm30a-8x3w-rgbw-mini-spider-moving-head)
+* 1× [Sonoff NSPanel (US)](#sonoff-nspanel-us): wall controller
 
 ### PKnight CR041R MK II
 
@@ -216,3 +217,21 @@ color channels dim individual beams rather than mixing one color.
 |    |                   | 250–255 | Sound control, random                   |
 
 Note: Row 2's colors run in reverse order (W, B, G, R).
+
+### Sonoff NSPanel (US)
+
+<img src="images/sonoff-nspanel.png" alt="Sonoff NSPanel wall panel" width="250">
+
+Wall panel for turning the house lights on without the web console. Runs
+custom ESPHome firmware ([sonoff-nspanel](sonoff-nspanel/README.md)) that talks
+to QLC+ on the Pi over its web API.
+
+| Setting     | Value                              |
+|-------------|------------------------------------|
+| IP          | DHCP (`nspanel.local`)             |
+| Web page    | `http://nspanel.local` (firmware upload) |
+| Fallback AP | "Stage Lights Panel"               |
+
+* Either hardware button: lights off → Warm; on → All off.
+* Screen: Warm / Neutral (High CRI, dimmable via the slider), Music (auto-looks),
+  colour strip and brightness slider.
