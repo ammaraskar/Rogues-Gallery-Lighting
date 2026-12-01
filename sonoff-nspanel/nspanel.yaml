@@ -1,0 +1,148 @@
+# Sonoff NSPanel (US) as a wall controller for the QLC+ console on the Pi.
+# Pinout from https://github.com/edwardtfn/NSPanel-Easy (esphome/nspanel_esphome_hw_*.yaml).
+substitutions:
+  qlcplus_url: ws://192.168.1.81:9999/qlcplusWS
+
+esphome:
+  name: nspanel
+  friendly_name: NSPanel
+  min_version: 2026.11.0
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+logger:
+
+api:
+  # Nothing connects to the API in normal use (no Home Assistant); without this
+  # ESPHome reboots the panel every 15 minutes.
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+  # Upload a firmware .bin from the panel's web page (e.g. at the venue, away
+  # from the ESPHome dashboard).
+  - platform: web_server
+
+web_server:
+  version: 2
+
+wifi:
+  # Joins whichever of these it can see.
+  networks:
+    - ssid: !secret wifi_ssid
+      password: !secret wifi_password
+    - ssid: !secret rogues_wifi_ssid
+      password: !secret rogues_wifi_password
+  # Neither in range: starts this hotspot. Join it and a page opens to pick a
+  # Wi-Fi network (captive_portal); the panel remembers it.
+  ap:
+    ssid: Stage Lights Panel
+    password: !secret nspanel_ap_password
+
+captive_portal:
+
+qlcplus:
+  id: qlc
+  url: ${qlcplus_url}
+  # The mic debug page keeps this running; it doesn't light anything.
+  ignore_functions: [Beat probe]
+  lights_on:
+    id: lights_on
+    name: Lights on
+  connected:
+    name: QLC+ connected
+
+script:
+  # Off -> house lights, warm (High CRI). Anything running -> All off.
+  - id: toggle_lights
+    then:
+      - if:
+          condition:
+            binary_sensor.is_on: lights_on
+          then:
+            - qlcplus.press: All off
+          else:
+            - qlcplus.set_button:
+                caption: Warm
+                state: true
+
+binary_sensor:
+  - platform: gpio
+    name: Left button
+    pin:
+      number: 14
+      inverted: true
+    on_press:
+      - script.execute: toggle_lights
+  - platform: gpio
+    name: Right button
+    pin:
+      number: 27
+      inverted: true
+    on_press:
+      - script.execute: toggle_lights
+
+button:
+  - platform: template
+    name: Toggle lights
+    on_press:
+      - script.execute: toggle_lights
+  - platform: restart
+    name: Restart
+    entity_category: config
+  - platform: template
+    name: Restart display
+    entity_category: config
+    on_press:
+      - lambda: id(display).send_command("rest");
+  # Flashes the touchscreen's own firmware (takes ~2 minutes). Only needed once,
+  # or to change TFT version.
+  - platform: template
+    name: Update display firmware
+    entity_category: config
+    on_press:
+      - nspanel_lui.upload_tft: display
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: America/New_York
+
+# Touchscreen: the NSPanel Lovelace UI TFT (https://github.com/joBr99/nspanel-lovelace-ui, GPL-3.0).
+uart:
+  id: display_uart
+  tx_pin: 16
+  rx_pin: 17
+  baud_rate: 115200
+
+switch:
+  - platform: gpio
+    id: screen_power
+    name: Screen power
+    entity_category: config
+    pin:
+      number: 4
+      inverted: true
+    restore_mode: ALWAYS_ON
+
+nspanel_lui:
+  id: display
+  uart_id: display_uart
+  # US model, portrait (nspanel-us-l-* = landscape, nspanel-v* = EU). Version 55;
+  # keep in sync with desired_display_firmware_version in the Lovelace UI repo's
+  # apps/nspanel-lovelace-ui/nspanel-lovelace-ui.py.
+  url: http://nspanel.pky.eu/lovelace-ui/github/nspanel-us-p-v4.8.11.tft
+
+lights_ui:
+  id: ui
+  display_id: display
+  qlcplus_id: qlc
+  time_id: sntp_time

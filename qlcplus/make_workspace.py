@@ -107,8 +107,10 @@ house = [
     ("Warm", scene("House warm", {f: par_cri(1) for f in PARS}, "House", LOOK_FADE), 0xFFB74D),
     ("Neutral", scene("House neutral", {f: par_cri(4) for f in PARS}, "House", LOOK_FADE), 0xFFE0B2),
     ("Cool", scene("House cool", {f: par_cri(7) for f in PARS}, "House", LOOK_FADE), 0xE3F2FD),
-    # RGBW stand-in so the House "Dim" slider can dim it (High CRI can't be dimmed). Untuned.
+    # RGBW stand-ins so the House "Dim" slider can dim them (High CRI can't be dimmed). Untuned.
+    # The NSPanel's Warm/Neutral and brightness slider use these and "Dim" (by caption).
     ("Warm\n(dimmable)", scene("House warm (dimmable)", {f: par_rgbw(255, 110, 15, 200) for f in PARS}, "House", LOOK_FADE), 0xFFCC80),
+    ("Neutral\n(dimmable)", scene("House neutral (dimmable)", {f: par_rgbw(150, 110, 45, 255) for f in PARS}, "House", LOOK_FADE), 0xFFF3E0),
 ]
 
 # --- Colours, all four fixtures ---
@@ -135,6 +137,33 @@ beat_colours = chaser(
 )
 pingpong = chaser("Ping-pong", [step("Left purple", colour(C["Purple"], LEFT)), step("Right purple", colour(C["Purple"], RIGHT))], "Chases", 150, 700)
 swap = chaser("Swap", [step("Swap L red / R blue", split("Red", "Blue")), step("Swap L blue / R red", split("Blue", "Red"))], "Chases", 1500, 3500)
+
+# --- Custom colour (any RGB, set from the NSPanel wall controller) ---
+# An RGB matrix (plain colour) over every head sets R/G/B; its colour is set
+# through the "Custom colour picker" Animation widget. In RGB mode a matrix
+# doesn't touch the master dimmers, so the "Custom colour" button runs a scene
+# that opens them. The button sits in the solo frame (replaces other looks); the
+# picker sits outside it, because starting it would stop the button. The panel
+# (sonoff-nspanel/components/lights_ui) keeps the two in step.
+ALL_GROUP = 2
+custom_dimmers = scene(
+    "Custom colour", {**{f: {0: 255, 6: 0} for f in PARS}, **{f: {2: 255} for f in SPIDERS}}, "Colours", LOOK_FADE
+)
+
+
+def rgb_matrix(name, group, path, fade):
+    i = fid()
+    functions.append(
+        f'  <Function ID="{i}" Type="RGBMatrix" Name={quoteattr(name)} Path={quoteattr(path)}>\n'
+        f'   <Speed FadeIn="{fade}" FadeOut="{fade}" Duration="500"/>\n'
+        f"   <Direction>Forward</Direction>\n   <RunOrder>Loop</RunOrder>\n"
+        f'   <Algorithm Type="Plain"/>\n   <Color Index="0">4294967295</Color>\n'
+        f"   <ControlMode>RGB</ControlMode>\n   <FixtureGroup>{group}</FixtureGroup>\n  </Function>\n"
+    )
+    return i
+
+
+custom_matrix = rgb_matrix("Custom colour", ALL_GROUP, "Colours", LOOK_FADE)
 
 # --- Spider movement (tilt only, ch0 = row 1, ch1 = row 2) ---
 LO, HI = 40, 215
@@ -247,7 +276,8 @@ SHORT_SLIDER = 210  # caption + value label eat ~100 px of a slider's height
 house_w = [button(cap, col(i % 2), row(i // 2), f, bg=bg) for i, (cap, f, bg) in enumerate(house)]
 # Only affects Warm (dimmable): the PARs ignore their dimmer in High CRI mode.
 house_w.append(slider("Dim", col(2) + 5, TOP, "Submaster", 255, h=SHORT_SLIDER))
-house_w_w, house_h = col(2) + 5 + 90 + 10, TOP + SHORT_SLIDER + 10
+house_w_w = col(2) + 5 + 90 + 10
+house_h = max(TOP + SHORT_SLIDER, row((len(house) + 1) // 2 - 1) + BH) + 10
 
 looks = []
 for i, (n, (_, bg)) in enumerate(COLOURS.items()):
@@ -258,6 +288,7 @@ for i, (cap, f, bg) in enumerate([
     ("Rainbow", rainbow, 0x7CB342),
     ("Ping-pong", pingpong, 0x8E24AA),
     ("Swap", swap, 0xB0306E),
+    ("Custom\ncolour", custom_dimmers, 0x5E35B1),  # caption used by the NSPanel
 ]):
     looks.append(button(cap, col(i), row(1), f, bg=bg))
 looks.append(slider("Master", col(8) + 5, TOP, "Submaster", 255, h=SHORT_SLIDER))
@@ -300,9 +331,28 @@ lights = [
     frame("Frame", "Looks", looks_x, TOP, looks_w, looks_h, looks),
 ]
 
+def animation(caption, x, y, function, w=220, h=180):
+    # Visibility 11 = fader | label | colour 1. The NSPanel finds it by caption.
+    return (
+        f'    <Matrix Caption={quoteattr(caption)} ID="{wid()}">\n'
+        f'     <WindowState Visible="True" X="{x}" Y="{y}" Width="{w}" Height="{h}"/>\n'
+        + appearance(indent="     ")
+        + f'     <Function ID="{function}" InstantApply="true"/>\n     <Visibility>11</Visibility>\n'
+        f"    </Matrix>\n"
+    )
+
+
 vc = (
     frame("SoloFrame", "House & looks (one at a time)", 10, 10, lights_w, lights_h, lights)
     + frame("Frame", "FX", 10, row2_y, fx_w, 125, fx)
+    # Outside the solo frame (see custom_matrix).
+    + frame("Frame", "Colour picker", 10, row2_y + 135, 240, 230,
+            [animation("Custom colour picker", 10, TOP, custom_matrix)])
+    # Music mode's brightness on the NSPanel (caption "GM"): auto-looks' looks come
+    # from several frames, so no submaster covers them. The panel resets it to
+    # 100% whenever music mode is off.
+    + frame("Frame", "Grand master", 260, row2_y + 135, 110, 230,
+            [slider("GM", 10, TOP, "GrandMaster", 255, h=180)])
     + frame("SoloFrame", "Spiders", 10 + fx_w + 10, row2_y, spiders_w, spiders_h, spiders)
 )
 
@@ -336,6 +386,15 @@ def group(gid, name, par, spider):
         f'   <Head X="1" Y="0" Fixture="{spider}">0</Head>\n'
         f'   <Head X="2" Y="0" Fixture="{spider}">1</Head>\n  </FixtureGroup>\n'
     )
+
+
+# Every head, left to right, for the custom colour matrix.
+all_group = (
+    f'  <FixtureGroup ID="{ALL_GROUP}">\n   <Name>All</Name>\n   <Size X="6" Y="1"/>\n'
+    + "".join(f'   <Head X="{x}" Y="0" Fixture="{f}">{h}</Head>\n'
+              for x, (f, h) in enumerate([(PAR_L, 0), (SP_L, 0), (SP_L, 1), (SP_R, 0), (SP_R, 1), (PAR_R, 0)]))
+    + "  </FixtureGroup>\n"
+)
 
 
 # 2D view in the DMX Monitor (toolbar waveform icon), seen from above. Units are mm,
@@ -379,7 +438,7 @@ out = f"""<?xml version="1.0" encoding="UTF-8"?>
     <Input Plugin="MIDI" UID="{MIDI_CLOCK_UID}" Name="{MIDI_CLOCK_PORT}" Line="0"/>
    </Universe>
   </InputOutputMap>
-{fixture_xml}{group(0, "Left pipe", PAR_L, SP_L)}{group(1, "Right pipe", PAR_R, SP_R)}{"".join(functions)}{monitor_xml} </Engine>
+{fixture_xml}{group(0, "Left pipe", PAR_L, SP_L)}{group(1, "Right pipe", PAR_R, SP_R)}{all_group}{"".join(functions)}{monitor_xml} </Engine>
  <VirtualConsole>
   <Frame Caption="">
 {appearance(indent="   ")}{vc}  </Frame>

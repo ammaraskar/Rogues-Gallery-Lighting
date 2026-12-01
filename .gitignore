@@ -23,3 +23,7 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+
+# ESPHome
+.esphome/
+secrets.yaml
