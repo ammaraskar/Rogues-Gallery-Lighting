@@ -14,6 +14,10 @@ PROBE, PROBE_UNIVERSE = 4, 1
 # Auto looks flag: another dummy channel there, set by the "Music Reactive" button.
 # qlcplus/auto-looks only switches looks while that button is on.
 AUTOFLAG = 5
+# All off sentinel: a third dummy channel there, held by a scene that qlcplus/all-off
+# keeps running. Only All off (stop all functions) stops it, so when it stops,
+# all-off resets the console (see "All off" below).
+SENTINEL = 7
 # MINGJIE 120W beam moving head, centre stage. Joins the colour looks (nearest
 # wheel colour) and the movement chases, and has its own "Spotlight" console page.
 BEAM = 6
@@ -542,6 +546,18 @@ spot_page = (
     + frame("SoloFrame", "Prism", gobo_x, 10 + grid_h(len(gobos), 3) + 10, grid_w(2), grid_h(2, 2), grid(prisms, 2))
 )
 
+# All off: the button stops every function, then qlcplus/all-off puts every console
+# slider, speed dial and the XY pad back to its value in this workspace, clears
+# the Simple Desk, and runs "All off defaults" for a moment: QLC+ holds LTP
+# channels at their last value, so this sets the ones no widget owns.
+sentinel = scene("All off sentinel", {SENTINEL: {0: 255}}, "Reset")
+all_off_defaults = scene(
+    "All off defaults",
+    {**{f: {0: 128, 1: 128} for f in SPIDERS},  # tilt, as the tilt sliders start
+     BEAM: {7: 0, 8: 0}},  # colour wheel white, gobo open
+    "Reset",
+)
+
 fixtures = [  # (manufacturer, model, mode, id, name, universe, address, channels)
     ("Betopper", "LPC120", "8 Channel", PAR_L, "PAR 1 (left)", 0, 0, 8),
     ("Betopper", "LPC120", "8 Channel", PAR_R, "PAR 2 (right)", 0, 8, 8),
@@ -550,6 +566,7 @@ fixtures = [  # (manufacturer, model, mode, id, name, universe, address, channel
     ("MINGJIE", "120W Beam Moving Head", "12 Channel", BEAM, "Beam (centre)", 0, 42, 12),
     ("Rogues Gallery", "Beat Probe", "1 Channel", PROBE, "Beat probe", PROBE_UNIVERSE, 0, 1),
     ("Rogues Gallery", "Beat Probe", "1 Channel", AUTOFLAG, "Auto looks flag", PROBE_UNIVERSE, 1, 1),
+    ("Rogues Gallery", "Beat Probe", "1 Channel", SENTINEL, "All off sentinel", PROBE_UNIVERSE, 2, 1),
 ]
 # QLC+ holds LTP channels at their last value when nothing drives them. Force HTP
 # on channels that must fall back to 0 when a look/flash stops:

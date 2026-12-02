@@ -52,8 +52,10 @@ captive_portal:
 qlcplus:
   id: qlc
   url: ${qlcplus_url}
-  # The mic debug page keeps this running; it doesn't light anything.
-  ignore_functions: [Beat probe]
+  # These don't light anything. The mic debug page keeps "Beat probe" running,
+  # qlcplus/all-off keeps "All off sentinel" running, and "All off defaults"
+  # (prefix-matched too) runs for a moment after All off.
+  ignore_functions: [Beat probe, All off]
   lights_on:
     id: lights_on
     name: Lights on

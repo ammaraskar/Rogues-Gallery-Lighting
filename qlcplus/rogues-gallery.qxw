@@ -94,6 +94,16 @@
    <Address>1</Address>
    <Channels>1</Channels>
   </Fixture>
+  <Fixture>
+   <Manufacturer>Rogues Gallery</Manufacturer>
+   <Model>Beat Probe</Model>
+   <Mode>1 Channel</Mode>
+   <ID>7</ID>
+   <Name>All off sentinel</Name>
+   <Universe>1</Universe>
+   <Address>2</Address>
+   <Channels>1</Channels>
+  </Fixture>
   <FixtureGroup ID="0">
    <Name>Left pipe</Name>
    <Size X="3" Y="1"/>
@@ -721,6 +731,16 @@
   <Function ID="96" Type="Scene" Name="Prism spin" Path="Spotlight">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="6">9,180</FixtureVal>
+  </Function>
+  <Function ID="97" Type="Scene" Name="All off sentinel" Path="Reset">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="7">0,255</FixtureVal>
+  </Function>
+  <Function ID="98" Type="Scene" Name="All off defaults" Path="Reset">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">0,128,1,128</FixtureVal>
+   <FixtureVal ID="3">0,128,1,128</FixtureVal>
+   <FixtureVal ID="6">7,0,8,0</FixtureVal>
   </Function>
   <Monitor DisplayMode="1" ShowLabels="1">
    <ChannelStyle>0</ChannelStyle>

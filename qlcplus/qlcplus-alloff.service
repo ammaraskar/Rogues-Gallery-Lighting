@@ -1,0 +1,15 @@
+# Makes the console's "All off" button reset the console too (sliders, speed
+# dials, XY pad, Simple Desk, held wheel/tilt values). See all-off/all_off.py.
+[Unit]
+Description=QLC+ All off resets the console
+After=network-online.target qlcplus.service
+
+[Service]
+User=ammar
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /home/ammar/qlcplus/all-off/all_off.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

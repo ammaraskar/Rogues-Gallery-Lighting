@@ -52,7 +52,12 @@ sudo modprobe snd-virmidi
 mkdir -p ~/qlcplus/auto-looks
 cp auto-looks/auto_looks.py ~/qlcplus/auto-looks/
 
-sudo cp qlcplus.service qlcplus-debug.service qlcplus-auto.service /etc/systemd/system/
+# "All off" also resets the console (qlcplus-alloff): sliders, speed dials, XY pad,
+# Simple Desk and held wheel/tilt values.
+mkdir -p ~/qlcplus/all-off
+cp all-off/all_off.py ~/qlcplus/all-off/
+
+sudo cp qlcplus.service qlcplus-debug.service qlcplus-auto.service qlcplus-alloff.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable qlcplus.service qlcplus-debug.service qlcplus-auto.service
-sudo systemctl restart qlcplus.service qlcplus-debug.service qlcplus-auto.service
+sudo systemctl enable qlcplus.service qlcplus-debug.service qlcplus-auto.service qlcplus-alloff.service
+sudo systemctl restart qlcplus.service qlcplus-debug.service qlcplus-auto.service qlcplus-alloff.service

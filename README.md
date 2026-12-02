@@ -125,6 +125,14 @@ the music's intensity (detection ported from
 calm → Rainbow + Sweep slow, normal → Beat colours + Sweep beat, intense → Beat
 colours + Scissor beat + a strobe burst, pause → Warm.
 
+"All off" (FX; also on the stream deck and NSPanel) stops everything and resets
+the console: [qlcplus/all-off](qlcplus/all-off/all_off.py) (the
+`qlcplus-alloff` service) puts every slider, speed dial and the XY pad back to
+its value in the workspace, clears the Simple Desk, and returns the spider
+tilt and the beam's colour/gobo wheels to their defaults. QLC+ doesn't announce
+a stop-all, so the service watches a dummy "All off sentinel" scene that only
+stop-all stops.
+
 The workspace is `~/qlcplus/rogues-gallery.qxw` on the Pi. It sends universe 1
 as **unicast** sACN to the node (192.168.1.80). To change it, edit a copy in
 QLC+ 5 on a PC (or regenerate it with
