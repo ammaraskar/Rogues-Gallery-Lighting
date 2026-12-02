@@ -14,6 +14,9 @@ PROBE, PROBE_UNIVERSE = 4, 1
 # Auto looks flag: another dummy channel there, set by the "Music Reactive" button.
 # qlcplus/auto-looks only switches looks while that button is on.
 AUTOFLAG = 5
+# MINGJIE 120W beam moving head, centre stage. Joins the colour looks (nearest
+# wheel colour) and the movement chases, and has its own "Spotlight" console page.
+BEAM = 6
 # Beats come from qlcplus/auto-looks (aubio) as MIDI clock on the snd-virmidi
 # port, card pinned to 5 in /etc/modprobe.d. QLC+ matches by UID (ALSA client 36
 # << 8 | port 0), then by port name. BeatGenerator "Plugin" = follow that clock.
@@ -37,20 +40,38 @@ def spider_rgbw(r, g, b, w):
     return {2: 255, 4: r, 5: g, 6: b, 7: w, 8: w, 9: b, 10: g, 11: r}
 
 
-def colour(rgbw, fixtures=PARS + SPIDERS):
-    return {f: (par_rgbw if f in PARS else spider_rgbw)(*rgbw) for f in fixtures}
-
-
-COLOURS = {  # name: (PAR/spider RGBW, button colour)
-    "Red": ((255, 0, 0, 0), 0xE53935),
-    "Amber": ((255, 90, 0, 0), 0xFB8C00),
-    "Green": ((0, 255, 0, 0), 0x43A047),
-    "Cyan": ((0, 200, 255, 0), 0x00ACC1),
-    "Blue": ((0, 0, 255, 0), 0x1E40FF),
-    "Purple": ((150, 0, 255, 0), 0x8E24AA),
-    "Pink": ((255, 20, 100, 0), 0xEC407A),
-    "White": ((0, 0, 0, 255), 0xF5F5F5),
+# Beam colour wheel (ch7) and gobo wheel (ch8): 8 fixed slots, 16 values wide,
+# then 128-255 auto cycle, slow to fast. Values aim at the middle of a slot.
+BEAM_WHEEL = {  # wheel colour: button colour
+    "White": 0xF5F5F5, "Red": 0xE53935, "Green": 0x43A047, "Blue": 0x1E40FF,
+    "Purple": 0x8E24AA, "Yellow": 0xFDD835, "Orange": 0xFB8C00, "Cyan": 0x00ACC1,
 }
+BEAM_GOBOS = ["Open", "Circle", "Squiggle", "Cross", "Flower", "Star", "Galaxy", "Flower 2"]
+beam_slot = lambda names, name: list(names).index(name) * 16 + 8
+BEAM_CYCLE = 160  # auto cycle, slowish
+
+
+def beam_colour(wheel):
+    # ch5 dimmer, ch7 colour wheel (no fade: see EXCLUDE_FADE)
+    return {5: 255, 7: beam_slot(BEAM_WHEEL, wheel)}
+
+
+COLOURS = {  # name: (PAR/spider RGBW, button colour, nearest beam wheel colour)
+    "Red": ((255, 0, 0, 0), 0xE53935, "Red"),
+    "Amber": ((255, 90, 0, 0), 0xFB8C00, "Orange"),
+    "Green": ((0, 255, 0, 0), 0x43A047, "Green"),
+    "Cyan": ((0, 200, 255, 0), 0x00ACC1, "Cyan"),
+    "Blue": ((0, 0, 255, 0), 0x1E40FF, "Blue"),
+    "Purple": ((150, 0, 255, 0), 0x8E24AA, "Purple"),
+    "Pink": ((255, 20, 100, 0), 0xEC407A, "Purple"),
+    "White": ((0, 0, 0, 255), 0xF5F5F5, "White"),
+}
+BEAM_FOR = {rgbw: wheel for rgbw, _, wheel in COLOURS.values()}
+
+
+def colour(rgbw, fixtures=PARS + SPIDERS + (BEAM,)):
+    fn = lambda f: par_rgbw(*rgbw) if f in PARS else beam_colour(BEAM_FOR[rgbw]) if f == BEAM else spider_rgbw(*rgbw)
+    return {f: fn(f) for f in fixtures}
 
 functions = []  # XML strings
 _next_fid = 0
@@ -124,11 +145,12 @@ house = [
     ("Neutral\n(dimmable)", scene("House neutral (dimmable)", {f: par_rgbw(150, 110, 45, 255) for f in PARS}, "House", LOOK_FADE), 0xFFF3E0),
 ]
 
-# --- Colours, all four fixtures ---
-colour_ids = {n: scene(n, colour(rgbw), "Colours", LOOK_FADE) for n, (rgbw, _) in COLOURS.items()}
+# --- Colours, all fixtures (the beam on its nearest wheel colour) ---
+colour_ids = {n: scene(n, colour(rgbw), "Colours", LOOK_FADE) for n, (rgbw, _, _) in COLOURS.items()}
 
 # --- Left/right splits ---
-C = {n: rgbw for n, (rgbw, _) in COLOURS.items()}
+C = {n: rgbw for n, (rgbw, _, _) in COLOURS.items()}
+# Splits and ping-pong are left/right only, so they leave the centre beam out.
 split = lambda l, r: merge(colour(C[l], LEFT), colour(C[r], RIGHT))
 red_blue = scene("L red / R blue", split("Red", "Blue"), "Split", LOOK_FADE)
 purple_cyan = scene("L purple / R cyan", split("Purple", "Cyan"), "Split", LOOK_FADE)
@@ -199,11 +221,24 @@ def rgb_matrix(name, group, path, fade):
 
 custom_matrix = rgb_matrix("Custom colour", ALL_GROUP, "Colours", LOOK_FADE)
 
-# --- Spider movement (tilt only, ch0 = row 1, ch1 = row 2) ---
+# --- Movement: spider tilt (ch0 = row 1, ch1 = row 2) + beam pan/tilt ---
 LO, HI = 40, 215
 tilt = lambda r1, r2: {f: {0: r1, 1: r2} for f in SPIDERS}
-sweep_steps = [scene("Tilt low", tilt(LO, LO), "Spiders"), scene("Tilt high", tilt(HI, HI), "Spiders")]
-scissor_steps = [scene("Scissor A", tilt(LO, HI), "Spiders"), scene("Scissor B", tilt(HI, LO), "Spiders")]
+# Beam: ch0 pan (540 deg, ~2.1 deg per step), ch2 tilt (270 deg). Sweep pans it
+# side to side; scissor swings it corner to corner. UNTUNED: set these once the
+# beam is hung (try them from the Spotlight page's XY pad, same 0-255 scale).
+BEAM_PAN_L, BEAM_PAN_R = 114, 142  # 128 +/- ~30 deg
+BEAM_TILT_LO, BEAM_TILT_HI = 80, 110
+beam_at = lambda pan, t: {BEAM: {0: pan, 2: t}}
+BEAM_MID = (BEAM_TILT_LO + BEAM_TILT_HI) // 2
+sweep_steps = [
+    scene("Tilt low", merge(tilt(LO, LO), beam_at(BEAM_PAN_L, BEAM_MID)), "Movement"),
+    scene("Tilt high", merge(tilt(HI, HI), beam_at(BEAM_PAN_R, BEAM_MID)), "Movement"),
+]
+scissor_steps = [
+    scene("Scissor A", merge(tilt(LO, HI), beam_at(BEAM_PAN_L, BEAM_TILT_LO)), "Movement"),
+    scene("Scissor B", merge(tilt(HI, LO), beam_at(BEAM_PAN_R, BEAM_TILT_HI)), "Movement"),
+]
 # One chaser per speed, so speed can be picked with buttons. The "Move speed"
 # dial scales all of them together (slow = 2x the dial time, med = 1x, fast =
 # 1/2x). Fade = the whole step, so the heads never stop moving.
@@ -211,16 +246,16 @@ SPEEDS = {"slow": 2, "med": 1, "fast": 1 / 2}
 sweeps, scissors = {}, {}
 for s, x in SPEEDS.items():
     fade, dur, attach = timed(move_dial, MOVE_SPEED_MS, x, x)
-    sweeps[s] = attach(chaser(f"Sweep {s}", sweep_steps, "Spiders", fade, dur))
+    sweeps[s] = attach(chaser(f"Sweep {s}", sweep_steps, "Movement", fade, dur))
     fade, dur, attach = timed(move_dial, MOVE_SPEED_MS, x, x)
-    scissors[s] = attach(chaser(f"Scissor {s}", scissor_steps, "Spiders", fade, dur))
+    scissors[s] = attach(chaser(f"Scissor {s}", scissor_steps, "Movement", fade, dur))
 # Beat-synced: glide the whole step (fade = duration = 1 beat), so the heads
 # reverse on every detected beat. Fast tempos may outrun the tilt motors, which
 # just shortens the swing.
-sweep_beat = chaser("Sweep beat", sweep_steps, "Spiders", 1000, 1000, beats=True)
-scissor_beat = chaser("Scissor beat", scissor_steps, "Spiders", 1000, 1000, beats=True)
+sweep_beat = chaser("Sweep beat", sweep_steps, "Movement", 1000, 1000, beats=True)
+scissor_beat = chaser("Scissor beat", scissor_steps, "Movement", 1000, 1000, beats=True)
 
-strobe = scene("Strobe", {**{f: {5: 200} for f in PARS}, **{f: {3: 200} for f in SPIDERS}}, "FX")
+strobe = scene("Strobe", {**{f: {5: 200} for f in PARS}, **{f: {3: 200} for f in SPIDERS}, BEAM: {6: 200}}, "FX")
 # Not on the console: the mic debug page starts it (and restarts it after All off).
 beat_probe = chaser(
     "Beat probe",
@@ -341,7 +376,7 @@ house_w_w = col(2) + 5 + 90 + 10
 house_h = max(TOP + SHORT_SLIDER, row((len(house) + 1) // 2 - 1) + BH) + 10
 
 looks = []
-for i, (n, (_, bg)) in enumerate(COLOURS.items()):
+for i, (n, (_, bg, _)) in enumerate(COLOURS.items()):
     looks.append(button(n, col(i), row(0), colour_ids[n], bg=bg))
 for i, (cap, f, bg) in enumerate([
     ("L red\nR blue", red_blue, 0xB0306E),
@@ -447,8 +482,64 @@ vc = (
     # 100% whenever music mode is off.
     + frame("Frame", "Grand master", 260, row2_y + fx_h + 10, 110, 230,
             [slider("GM", 10, TOP, "GrandMaster", 255, h=180)])
-    + frame("SoloFrame", "Spiders", 10 + fx_w + 10, row2_y, spiders_w, spiders_h, spiders)
+    + frame("SoloFrame", "Movement", 10 + fx_w + 10, row2_y, spiders_w, spiders_h, spiders)
     + frame("Frame", "Speed", 10 + fx_w + 10, row2_y + spiders_h + 10, speed_w, speed_h, speed)
+)
+
+# ---------------- Spotlight page (the beam on its own) ----------------
+# A second console page. Captions must not repeat ones on the main page: the
+# stream deck, NSPanel and auto-looks find widgets by caption.
+# The XY pad aims the beam (pan/tilt, 16-bit). It only writes when moved, and a
+# running movement chase overrides it; when the chase stops, the beam goes back
+# to where the pad was left.
+def xy_pad(caption, x, y, fixture, presets, w=400, h=400):
+    pre = "".join(
+        f'     <Preset ID="{16 + n}">\n      <Type>Position</Type>\n      <Name>{escape(name)}</Name>\n'
+        f"      <X>{px}</X>\n      <Y>{py}</Y>\n     </Preset>\n"
+        for n, (name, px, py) in enumerate(presets)
+    )
+    return (
+        f'    <XYPad Caption={quoteattr(caption)} ID="{wid()}" InvertedAppearance="0">\n'
+        f'     <WindowState Visible="True" X="{x}" Y="{y}" Width="{w}" Height="{h}"/>\n'
+        + appearance(indent="     ")
+        + f'     <Fixture ID="{fixture}" Head="0"/>\n'
+        '     <Pan Position="128"/>\n     <Tilt Position="128"/>\n'
+        + pre
+        + "    </XYPad>\n"
+    )
+
+
+beam_on = scene("Beam on", {BEAM: {5: 255}}, "Spotlight", LOOK_FADE)
+beam_colours = [(f"Beam {n.lower()}", scene(f"Beam {n.lower()}", {BEAM: {7: beam_slot(BEAM_WHEEL, n)}}, "Spotlight"), bg)
+                for n, bg in BEAM_WHEEL.items()]
+beam_colours.append(("Beam colour\ncycle", scene("Beam colour cycle", {BEAM: {7: BEAM_CYCLE}}, "Spotlight"), 0x7CB342))
+gobos = [(f"Gobo\n{n.lower()}", scene(f"Gobo {n.lower()}", {BEAM: {8: beam_slot(BEAM_GOBOS, n)}}, "Spotlight"), 0x546E7A)
+         for n in BEAM_GOBOS]
+gobos.append(("Gobo\ncycle", scene("Gobo cycle", {BEAM: {8: BEAM_CYCLE}}, "Spotlight"), 0x7CB342))
+# Prism is forced HTP, so turning these off takes it back out.
+prisms = [("Prism\non", scene("Prism", {BEAM: {9: 110}}, "Spotlight"), 0x5C6BC0),
+          ("Prism\nspin", scene("Prism spin", {BEAM: {9: 180}}, "Spotlight"), 0x3949AB)]
+
+grid = lambda items, cols: [button(cap, col(i % cols), row(i // cols), f, bg=bg) for i, (cap, f, bg) in enumerate(items)]
+grid_w = lambda cols: col(cols) - GAP + 5
+grid_h = lambda n, cols: row((n + cols - 1) // cols) - GAP + 10
+
+pad_w, pad_h = 400, 400
+spot_pos_w, spot_pos_h = 10 + pad_w + 10, TOP + pad_h + 10
+spot_x = 10 + spot_pos_w + 10
+spot_beam = [button("Beam on", col(0), row(0), beam_on, bg=0xFFF59D),
+             slider("Beam dim", col(1) + 5, TOP, "Submaster", 255, h=SHORT_SLIDER)]
+spot_beam_w, spot_beam_h = col(1) + 5 + 90 + 10, TOP + SHORT_SLIDER + 15
+colour_y = 10 + spot_beam_h + 10
+gobo_x = spot_x + grid_w(3) + 10
+spot_page = (
+    frame("Frame", "Position", 10, 10, spot_pos_w, spot_pos_h,
+          [xy_pad("Beam position", 10, TOP, BEAM, [("Centre", 128, 128)], pad_w, pad_h)])
+    # The dim submaster only dims "Beam on", so it sits in a frame of its own.
+    + frame("Frame", "Beam", spot_x, 10, spot_beam_w, spot_beam_h, spot_beam)
+    + frame("SoloFrame", "Beam colour", spot_x, colour_y, grid_w(3), grid_h(len(beam_colours), 3), grid(beam_colours, 3))
+    + frame("SoloFrame", "Gobo", gobo_x, 10, grid_w(3), grid_h(len(gobos), 3), grid(gobos, 3))
+    + frame("SoloFrame", "Prism", gobo_x, 10 + grid_h(len(gobos), 3) + 10, grid_w(2), grid_h(2, 2), grid(prisms, 2))
 )
 
 fixtures = [  # (manufacturer, model, mode, id, name, universe, address, channels)
@@ -456,6 +547,7 @@ fixtures = [  # (manufacturer, model, mode, id, name, universe, address, channel
     ("Betopper", "LPC120", "8 Channel", PAR_R, "PAR 2 (right)", 0, 8, 8),
     ("Betopper", "LM30A Mini Spider", "13 Channel", SP_L, "Spider 1 (left)", 0, 16, 13),
     ("Betopper", "LM30A Mini Spider", "13 Channel", SP_R, "Spider 2 (right)", 0, 29, 13),
+    ("MINGJIE", "120W Beam Moving Head", "12 Channel", BEAM, "Beam (centre)", 0, 42, 12),
     ("Rogues Gallery", "Beat Probe", "1 Channel", PROBE, "Beat probe", PROBE_UNIVERSE, 0, 1),
     ("Rogues Gallery", "Beat Probe", "1 Channel", AUTOFLAG, "Auto looks flag", PROBE_UNIVERSE, 1, 1),
 ]
@@ -463,11 +555,15 @@ fixtures = [  # (manufacturer, model, mode, id, name, universe, address, channel
 # on channels that must fall back to 0 when a look/flash stops:
 #   PAR ch5 strobe, ch6 effect (else High CRI stays lit: it ignores the dimmer)
 #   spider ch3 strobe, ch12 special (else stuck in sound mode)
-FORCED_HTP = {PAR_L: "5,6", PAR_R: "5,6", SP_L: "3,12", SP_R: "3,12"}
+#   beam ch6 strobe, ch9 prism, ch10 auto mode (else stuck in auto/sound mode), ch11 reset
+FORCED_HTP = {PAR_L: "5,6", PAR_R: "5,6", SP_L: "3,12", SP_R: "3,12", BEAM: "6,9,10,11"}
+# Wheels jump straight to a slot: fading them would show every colour/gobo between.
+EXCLUDE_FADE = {BEAM: "7,8"}
 fixture_xml = "".join(
     f"  <Fixture>\n   <Manufacturer>{m}</Manufacturer>\n   <Model>{escape(mo)}</Model>\n   <Mode>{md}</Mode>\n"
     f"   <ID>{i}</ID>\n   <Name>{escape(n)}</Name>\n   <Universe>{u}</Universe>\n   <Address>{a}</Address>\n"
     f"   <Channels>{c}</Channels>\n"
+    + (f"   <ExcludeFade>{EXCLUDE_FADE[i]}</ExcludeFade>\n" if i in EXCLUDE_FADE else "")
     + (f"   <ForcedHTP>{FORCED_HTP[i]}</ForcedHTP>\n" if i in FORCED_HTP else "")
     + "  </Fixture>\n"
     for m, mo, md, i, n, u, a, c in fixtures
@@ -497,10 +593,10 @@ all_group = (
 # The background (stage-2d.png, made by make_stage_2d.py) draws the two pipes.
 GRID_W, GRID_H = 6, 4  # metres
 MONITOR_BG = "/home/ammar/qlcplus/stage-2d.png"
-MONITOR_POS = {PAR_L: (1500, 1100), SP_L: (1500, 2700), PAR_R: (4500, 1100), SP_R: (4500, 2700)}  # centres
+MONITOR_POS = {PAR_L: (1500, 1100), SP_L: (1500, 2700), PAR_R: (4500, 1100), SP_R: (4500, 2700), BEAM: (3000, 1900)}  # centres
 # XPos/YPos place an item's top-left corner; item size comes from the fixture
 # definition's Width x Height (mm), so offset by half of it to centre on the pipe.
-ITEM_SIZE = {PAR_L: (260, 260), PAR_R: (260, 260), SP_L: (350, 200), SP_R: (350, 200)}
+ITEM_SIZE = {PAR_L: (260, 260), PAR_R: (260, 260), SP_L: (350, 200), SP_R: (350, 200), BEAM: (250, 300)}
 monitor_xml = (
     '  <Monitor DisplayMode="1" ShowLabels="1">\n'
     "   <ChannelStyle>0</ChannelStyle>\n   <ValueStyle>0</ValueStyle>\n"
@@ -535,8 +631,10 @@ out = f"""<?xml version="1.0" encoding="UTF-8"?>
   </InputOutputMap>
 {fixture_xml}{group(0, "Left pipe", PAR_L, SP_L)}{group(1, "Right pipe", PAR_R, SP_R)}{all_group}{"".join(functions)}{monitor_xml} </Engine>
  <VirtualConsole>
-  <Frame Caption="">
+  <Frame Caption="Main">
 {appearance(indent="   ")}{vc}  </Frame>
+  <Frame Caption="Spotlight">
+{appearance(indent="   ")}{spot_page}  </Frame>
   <Properties>
    <Size Width="1600" Height="900"/>
    <GrandMaster ChannelMode="Intensity" ValueMode="Reduce" SliderMode="Normal"/>

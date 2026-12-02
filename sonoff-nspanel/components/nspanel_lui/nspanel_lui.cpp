@@ -110,13 +110,8 @@ void NSPanelLui::loop() {
         return;
       }
       if (i > 0 && rx[i - 1] == 0x88) {
-        // The TFT boots in passive mode. Without a boot callback, switch it to
-        // reading 55 BB frames (the Lovelace UI protocol).
         ESP_LOGI(TAG, "Display booted");
-        this->raw_mode_ = false;
-        if (this->boot_callbacks_.size() == 0)
-          this->send_nextion_("recmod=1");
-        this->boot_callbacks_.call();
+        this->booted_();
       } else if (i == 6 && rx[0] == 0x67) {
         // Touch: 67 <x hi> <x lo> <y hi> <y lo> <1 press / 0 release>
         uint16_t x = rx[1] << 8 | rx[2], y = rx[3] << 8 | rx[4];
@@ -130,8 +125,26 @@ void NSPanelLui::loop() {
   }
 }
 
+void NSPanelLui::booted_() {
+  // The TFT boots in passive mode. Without a boot callback, switch it to
+  // reading 55 BB frames (the Lovelace UI protocol).
+  this->raw_mode_ = false;
+  if (this->boot_callbacks_.size() == 0)
+    this->send_nextion_("recmod=1");
+  this->boot_callbacks_.call();
+}
+
 void NSPanelLui::handle_frame_(const std::string &payload) {
   ESP_LOGD(TAG, "<- %s", payload.c_str());
+  // The TFT repeats this (every ~10 s) while it sits on its "waiting for
+  // content" page. With a boot callback, that means the 0x88 ready byte was
+  // missed or the switch to raw mode was lost (e.g. sent while the display
+  // was still booting after an ESP reset): start over.
+  if (payload.rfind("event,startup", 0) == 0 && this->boot_callbacks_.size() > 0) {
+    ESP_LOGW(TAG, "Display is on its startup page, restarting UI");
+    this->booted_();
+    return;
+  }
   this->message_callbacks_.call(payload);
 }
 

@@ -42,7 +42,9 @@ flowchart TB
             sp2["Spider 2<br/>addr 30 · ch 30–42"]
             sp1 -- DMX --> sp2
         end
+        beam["MINGJIE 120W beam · 12-ch<br/>addr 43 · ch 43–54"]
         pars -- DMX --> spiders
+        spiders -- DMX --> beam
     end
 
     net <==>|"Ethernet · PoE"| node
@@ -55,6 +57,7 @@ flowchart TB
     classDef nodeC fill:#f59e0b,stroke:#92400e,stroke-width:3px,color:#1c1917
     classDef parC fill:#fde68a,stroke:#b45309,stroke-width:2px,color:#1c1917
     classDef spiderC fill:#ddd6fe,stroke:#6d28d9,stroke-width:2px,color:#1c1917
+    classDef beamC fill:#a5f3fc,stroke:#0e7490,stroke-width:2px,color:#1c1917
     class phone phoneC
     class pi piC
     class console consoleC
@@ -62,6 +65,7 @@ flowchart TB
     class node nodeC
     class par1,par2 parC
     class sp1,sp2 spiderC
+    class beam beamC
 
     style net fill:#3b82f61a,stroke:#3b82f6,stroke-width:2px,stroke-dasharray:6 4
     style u1 fill:#f59e0b14,stroke:#f59e0b,stroke-width:2px,stroke-dasharray:6 4
@@ -70,12 +74,12 @@ flowchart TB
 
     %% links, in definition order:
     %% 0 phone->pi  1 pi->sw  2 console->sw  3 par1->par2  4 sp1->sp2
-    %% 5 pars->spiders  6 net<->node  7 node->u1
+    %% 5 pars->spiders  6 spiders->beam  7 net<->node  8 node->u1
     linkStyle 0 stroke:#94a3b8,stroke-width:2px
     linkStyle 1,2 stroke:#3b82f6,stroke-width:2px
-    linkStyle 3,4,5 stroke:#d97706,stroke-width:2px
-    linkStyle 6 stroke:#3b82f6,stroke-width:3px
-    linkStyle 7 stroke:#d97706,stroke-width:3px
+    linkStyle 3,4,5,6 stroke:#d97706,stroke-width:2px
+    linkStyle 7 stroke:#3b82f6,stroke-width:3px
+    linkStyle 8 stroke:#d97706,stroke-width:3px
 ```
 
 The Pi sends sACN universe 1 to the node, and Port A sends it to the fixtures. A
@@ -95,6 +99,7 @@ show console can also send universe 1; Port A merges the two (LTP).
 | PAR 2    | Betopper LPC120        | 8-ch  | 9       | 9–16     |
 | Spider 1 | Betopper LM30A spider  | 13-ch | 17      | 17–29    |
 | Spider 2 | Betopper LM30A spider  | 13-ch | 30      | 30–42    |
+| Beam     | MINGJIE 120W beam      | 12-ch | 43      | 43–54    |
 
 ## QLC+ on the Raspberry Pi
 
@@ -131,6 +136,7 @@ and `sudo systemctl restart qlcplus`.
 * 1× [PKnight CR041R MK II](#pknight-cr041r-mk-ii): 4-port sACN/Art-Net ⇄ DMX node
 * 2× [Betopper LPC120 120W RGBW Par](#betopper-lpc120-120w-rgbw-par)
 * 2× [Betopper LM30A 8x3W RGBW Mini Spider Moving Head](#betopper-lm30a-8x3w-rgbw-mini-spider-moving-head)
+* 1× [MINGJIE 120W Moving Head Beam Light](#mingjie-120w-moving-head-beam-light)
 * 1× [Sonoff NSPanel (US)](#sonoff-nspanel-us): wall controller
 * 1× [VSD N4 Pro stream deck](#vsd-n4-pro-stream-deck): hands-on console for a DJ
 
@@ -218,6 +224,69 @@ color channels dim individual beams rather than mixing one color.
 |    |                   | 250–255 | Sound control, random                   |
 
 Note: Row 2's colors run in reverse order (W, B, G, R).
+
+### MINGJIE 120W Moving Head Beam Light
+
+<img src="images/mingjie-120w-beam.png" alt="MINGJIE 120W beam moving head" width="400">
+
+Pan/tilt beam with an 8-colour wheel, an 8-slot gobo wheel and a rotating
+3-facet prism. Set to **d043** on its display (DMX address 43). In QLC+ it's
+the "MINGJIE 120W Beam Moving Head" fixture
+([qlcplus/fixtures](qlcplus/fixtures/MINGJIE-120W-Beam.qxf)), named "Beam (centre)".
+
+**12-channel mode** (in use):
+
+| Ch | Function          | Value   | Effect                                     |
+|----|-------------------|---------|--------------------------------------------|
+| 1  | Pan               | 0–255   | Coarse (540° range, assumed)               |
+| 2  | Pan fine          | 0–255   | Fine                                       |
+| 3  | Tilt              | 0–255   | Coarse (270° range, assumed)               |
+| 4  | Tilt fine         | 0–255   | Fine                                       |
+| 5  | Motor speed       | 0–255   | Pan/tilt speed, fast → slow (0 = fastest)  |
+| 6  | Dimmer            | 0–255   | 0–100%                                     |
+| 7  | Strobe            | 0       | No strobe                                  |
+|    |                   | 1–255   | Strobe, slow → fast                        |
+| 8  | Color             | 0–15    | White                                      |
+|    |                   | 16–31   | Red                                        |
+|    |                   | 32–47   | Green                                      |
+|    |                   | 48–63   | Blue                                       |
+|    |                   | 64–79   | Purple                                     |
+|    |                   | 80–95   | Yellow                                     |
+|    |                   | 96–111  | Orange                                     |
+|    |                   | 112–127 | Cyan                                       |
+|    |                   | 128–255 | Auto color cycle, slow → fast              |
+| 9  | Gobo              | 0–15    | Open (plain beam)                          |
+|    |                   | 16–31   | Circle                                     |
+|    |                   | 32–47   | Squiggle                                   |
+|    |                   | 48–63   | Cross                                      |
+|    |                   | 64–79   | Flower                                     |
+|    |                   | 80–95   | Star                                       |
+|    |                   | 96–111  | Galaxy                                     |
+|    |                   | 112–127 | Flower 2                                   |
+|    |                   | 128–255 | Auto gobo cycle, slow → fast               |
+| 10 | Prism             | 0–99    | Prism off                                  |
+|    |                   | 100–127 | Prism on (static)                          |
+|    |                   | 128–255 | Prism rotation, slow → fast                |
+| 11 | Auto mode         | 0–50    | DMX control (other channels active)        |
+|    |                   | 51–100  | Slow auto-run                              |
+|    |                   | 101–255 | Sound active                               |
+| 12 | System reset      | 250–255 | Reset (hold 5 s)                           |
+
+In QLC+:
+
+* **Colour looks** (and Rainbow / Beat colours) put the beam on its nearest
+  wheel colour: Amber → Orange, Pink → Purple. The left/right splits and
+  ping-pong leave it out, and House looks leave it dark. The wheels snap to a
+  slot instead of fading through the colours in between.
+* **Movement:** the Sweep chases pan it side to side and the Scissor chases
+  swing it corner to corner, alongside the spiders' tilt. These positions are
+  placeholders until it's hung (`BEAM_PAN_*` / `BEAM_TILT_*` in
+  [make_workspace.py](qlcplus/make_workspace.py)).
+* **Strobe (hold)** strobes it too.
+* **Spotlight page** (second page in the web console's top bar): an XY pad to
+  aim it, "Beam on" with its own dimmer, and colour, gobo and prism buttons.
+  A running Sweep/Scissor overrides the pad; when it stops, the beam goes back
+  to where the pad was left.
 
 ### Sonoff NSPanel (US)
 

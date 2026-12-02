@@ -43,6 +43,7 @@ class NSPanelLui : public Component, public uart::UARTDevice {
  protected:
   void send_nextion_(const char *cmd);
   void handle_frame_(const std::string &payload);
+  void booted_();
   bool wait_ack_(std::string &resp, uint32_t timeout_ms);
 
   const char *tft_url_{nullptr};

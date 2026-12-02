@@ -63,6 +63,18 @@
    <ForcedHTP>3,12</ForcedHTP>
   </Fixture>
   <Fixture>
+   <Manufacturer>MINGJIE</Manufacturer>
+   <Model>120W Beam Moving Head</Model>
+   <Mode>12 Channel</Mode>
+   <ID>6</ID>
+   <Name>Beam (centre)</Name>
+   <Universe>0</Universe>
+   <Address>42</Address>
+   <Channels>12</Channels>
+   <ExcludeFade>7,8</ExcludeFade>
+   <ForcedHTP>6,9,10,11</ForcedHTP>
+  </Fixture>
+  <Fixture>
    <Manufacturer>Rogues Gallery</Manufacturer>
    <Model>Beat Probe</Model>
    <Mode>1 Channel</Mode>
@@ -137,6 +149,7 @@
    <FixtureVal ID="1">0,255,1,255,2,0,3,0,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,255,5,0,6,0,7,0,8,0,9,0,10,0,11,255</FixtureVal>
    <FixtureVal ID="3">2,255,4,255,5,0,6,0,7,0,8,0,9,0,10,0,11,255</FixtureVal>
+   <FixtureVal ID="6">5,255,7,24</FixtureVal>
   </Function>
   <Function ID="6" Type="Scene" Name="Amber" Path="Colours">
    <Speed FadeIn="500" FadeOut="500" Duration="0"/>
@@ -144,6 +157,7 @@
    <FixtureVal ID="1">0,255,1,255,2,90,3,0,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,255,5,90,6,0,7,0,8,0,9,0,10,90,11,255</FixtureVal>
    <FixtureVal ID="3">2,255,4,255,5,90,6,0,7,0,8,0,9,0,10,90,11,255</FixtureVal>
+   <FixtureVal ID="6">5,255,7,104</FixtureVal>
   </Function>
   <Function ID="7" Type="Scene" Name="Green" Path="Colours">
    <Speed FadeIn="500" FadeOut="500" Duration="0"/>
@@ -151,6 +165,7 @@
    <FixtureVal ID="1">0,255,1,0,2,255,3,0,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,0,5,255,6,0,7,0,8,0,9,0,10,255,11,0</FixtureVal>
    <FixtureVal ID="3">2,255,4,0,5,255,6,0,7,0,8,0,9,0,10,255,11,0</FixtureVal>
+   <FixtureVal ID="6">5,255,7,40</FixtureVal>
   </Function>
   <Function ID="8" Type="Scene" Name="Cyan" Path="Colours">
    <Speed FadeIn="500" FadeOut="500" Duration="0"/>
@@ -158,6 +173,7 @@
    <FixtureVal ID="1">0,255,1,0,2,200,3,255,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,0,5,200,6,255,7,0,8,0,9,255,10,200,11,0</FixtureVal>
    <FixtureVal ID="3">2,255,4,0,5,200,6,255,7,0,8,0,9,255,10,200,11,0</FixtureVal>
+   <FixtureVal ID="6">5,255,7,120</FixtureVal>
   </Function>
   <Function ID="9" Type="Scene" Name="Blue" Path="Colours">
    <Speed FadeIn="500" FadeOut="500" Duration="0"/>
@@ -165,6 +181,7 @@
    <FixtureVal ID="1">0,255,1,0,2,0,3,255,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,0,5,0,6,255,7,0,8,0,9,255,10,0,11,0</FixtureVal>
    <FixtureVal ID="3">2,255,4,0,5,0,6,255,7,0,8,0,9,255,10,0,11,0</FixtureVal>
+   <FixtureVal ID="6">5,255,7,56</FixtureVal>
   </Function>
   <Function ID="10" Type="Scene" Name="Purple" Path="Colours">
    <Speed FadeIn="500" FadeOut="500" Duration="0"/>
@@ -172,6 +189,7 @@
    <FixtureVal ID="1">0,255,1,150,2,0,3,255,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,150,5,0,6,255,7,0,8,0,9,255,10,0,11,150</FixtureVal>
    <FixtureVal ID="3">2,255,4,150,5,0,6,255,7,0,8,0,9,255,10,0,11,150</FixtureVal>
+   <FixtureVal ID="6">5,255,7,72</FixtureVal>
   </Function>
   <Function ID="11" Type="Scene" Name="Pink" Path="Colours">
    <Speed FadeIn="500" FadeOut="500" Duration="0"/>
@@ -179,6 +197,7 @@
    <FixtureVal ID="1">0,255,1,255,2,20,3,100,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,255,5,20,6,100,7,0,8,0,9,100,10,20,11,255</FixtureVal>
    <FixtureVal ID="3">2,255,4,255,5,20,6,100,7,0,8,0,9,100,10,20,11,255</FixtureVal>
+   <FixtureVal ID="6">5,255,7,72</FixtureVal>
   </Function>
   <Function ID="12" Type="Scene" Name="White" Path="Colours">
    <Speed FadeIn="500" FadeOut="500" Duration="0"/>
@@ -186,6 +205,7 @@
    <FixtureVal ID="1">0,255,1,0,2,0,3,0,4,255,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,0,5,0,6,0,7,255,8,255,9,0,10,0,11,0</FixtureVal>
    <FixtureVal ID="3">2,255,4,0,5,0,6,0,7,255,8,255,9,0,10,0,11,0</FixtureVal>
+   <FixtureVal ID="6">5,255,7,8</FixtureVal>
   </Function>
   <Function ID="13" Type="Scene" Name="L red / R blue" Path="Split">
    <Speed FadeIn="500" FadeOut="500" Duration="0"/>
@@ -207,6 +227,7 @@
    <FixtureVal ID="1">0,255,1,255,2,0,3,0,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,255,5,0,6,0,7,0,8,0,9,0,10,0,11,255</FixtureVal>
    <FixtureVal ID="3">2,255,4,255,5,0,6,0,7,0,8,0,9,0,10,0,11,255</FixtureVal>
+   <FixtureVal ID="6">5,255,7,24</FixtureVal>
   </Function>
   <Function ID="16" Type="Scene" Name="Rainbow Amber" Path="Chase steps">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
@@ -214,6 +235,7 @@
    <FixtureVal ID="1">0,255,1,255,2,90,3,0,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,255,5,90,6,0,7,0,8,0,9,0,10,90,11,255</FixtureVal>
    <FixtureVal ID="3">2,255,4,255,5,90,6,0,7,0,8,0,9,0,10,90,11,255</FixtureVal>
+   <FixtureVal ID="6">5,255,7,104</FixtureVal>
   </Function>
   <Function ID="17" Type="Scene" Name="Rainbow Green" Path="Chase steps">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
@@ -221,6 +243,7 @@
    <FixtureVal ID="1">0,255,1,0,2,255,3,0,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,0,5,255,6,0,7,0,8,0,9,0,10,255,11,0</FixtureVal>
    <FixtureVal ID="3">2,255,4,0,5,255,6,0,7,0,8,0,9,0,10,255,11,0</FixtureVal>
+   <FixtureVal ID="6">5,255,7,40</FixtureVal>
   </Function>
   <Function ID="18" Type="Scene" Name="Rainbow Cyan" Path="Chase steps">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
@@ -228,6 +251,7 @@
    <FixtureVal ID="1">0,255,1,0,2,200,3,255,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,0,5,200,6,255,7,0,8,0,9,255,10,200,11,0</FixtureVal>
    <FixtureVal ID="3">2,255,4,0,5,200,6,255,7,0,8,0,9,255,10,200,11,0</FixtureVal>
+   <FixtureVal ID="6">5,255,7,120</FixtureVal>
   </Function>
   <Function ID="19" Type="Scene" Name="Rainbow Blue" Path="Chase steps">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
@@ -235,6 +259,7 @@
    <FixtureVal ID="1">0,255,1,0,2,0,3,255,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,0,5,0,6,255,7,0,8,0,9,255,10,0,11,0</FixtureVal>
    <FixtureVal ID="3">2,255,4,0,5,0,6,255,7,0,8,0,9,255,10,0,11,0</FixtureVal>
+   <FixtureVal ID="6">5,255,7,56</FixtureVal>
   </Function>
   <Function ID="20" Type="Scene" Name="Rainbow Purple" Path="Chase steps">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
@@ -242,6 +267,7 @@
    <FixtureVal ID="1">0,255,1,150,2,0,3,255,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,150,5,0,6,255,7,0,8,0,9,255,10,0,11,150</FixtureVal>
    <FixtureVal ID="3">2,255,4,150,5,0,6,255,7,0,8,0,9,255,10,0,11,150</FixtureVal>
+   <FixtureVal ID="6">5,255,7,72</FixtureVal>
   </Function>
   <Function ID="21" Type="Scene" Name="Rainbow Pink" Path="Chase steps">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
@@ -249,6 +275,7 @@
    <FixtureVal ID="1">0,255,1,255,2,20,3,100,4,0,6,0</FixtureVal>
    <FixtureVal ID="2">2,255,4,255,5,20,6,100,7,0,8,0,9,100,10,20,11,255</FixtureVal>
    <FixtureVal ID="3">2,255,4,255,5,20,6,100,7,0,8,0,9,100,10,20,11,255</FixtureVal>
+   <FixtureVal ID="6">5,255,7,72</FixtureVal>
   </Function>
   <Function ID="22" Type="Chaser" Name="Rainbow" Path="Chases">
    <Speed FadeIn="2000" FadeOut="2000" Duration="4000"/>
@@ -333,27 +360,31 @@
    <ControlMode>RGB</ControlMode>
    <FixtureGroup>2</FixtureGroup>
   </Function>
-  <Function ID="32" Type="Scene" Name="Tilt low" Path="Spiders">
+  <Function ID="32" Type="Scene" Name="Tilt low" Path="Movement">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="2">0,40,1,40</FixtureVal>
    <FixtureVal ID="3">0,40,1,40</FixtureVal>
+   <FixtureVal ID="6">0,114,2,95</FixtureVal>
   </Function>
-  <Function ID="33" Type="Scene" Name="Tilt high" Path="Spiders">
+  <Function ID="33" Type="Scene" Name="Tilt high" Path="Movement">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="2">0,215,1,215</FixtureVal>
    <FixtureVal ID="3">0,215,1,215</FixtureVal>
+   <FixtureVal ID="6">0,142,2,95</FixtureVal>
   </Function>
-  <Function ID="34" Type="Scene" Name="Scissor A" Path="Spiders">
+  <Function ID="34" Type="Scene" Name="Scissor A" Path="Movement">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="2">0,40,1,215</FixtureVal>
    <FixtureVal ID="3">0,40,1,215</FixtureVal>
+   <FixtureVal ID="6">0,114,2,80</FixtureVal>
   </Function>
-  <Function ID="35" Type="Scene" Name="Scissor B" Path="Spiders">
+  <Function ID="35" Type="Scene" Name="Scissor B" Path="Movement">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="2">0,215,1,40</FixtureVal>
    <FixtureVal ID="3">0,215,1,40</FixtureVal>
+   <FixtureVal ID="6">0,142,2,110</FixtureVal>
   </Function>
-  <Function ID="36" Type="Chaser" Name="Sweep slow" Path="Spiders">
+  <Function ID="36" Type="Chaser" Name="Sweep slow" Path="Movement">
    <Speed FadeIn="6000" FadeOut="6000" Duration="6000"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
@@ -361,7 +392,7 @@
    <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">32</Step>
    <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">33</Step>
   </Function>
-  <Function ID="37" Type="Chaser" Name="Scissor slow" Path="Spiders">
+  <Function ID="37" Type="Chaser" Name="Scissor slow" Path="Movement">
    <Speed FadeIn="6000" FadeOut="6000" Duration="6000"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
@@ -369,7 +400,7 @@
    <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">34</Step>
    <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">35</Step>
   </Function>
-  <Function ID="38" Type="Chaser" Name="Sweep med" Path="Spiders">
+  <Function ID="38" Type="Chaser" Name="Sweep med" Path="Movement">
    <Speed FadeIn="3000" FadeOut="3000" Duration="3000"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
@@ -377,7 +408,7 @@
    <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">32</Step>
    <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">33</Step>
   </Function>
-  <Function ID="39" Type="Chaser" Name="Scissor med" Path="Spiders">
+  <Function ID="39" Type="Chaser" Name="Scissor med" Path="Movement">
    <Speed FadeIn="3000" FadeOut="3000" Duration="3000"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
@@ -385,7 +416,7 @@
    <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">34</Step>
    <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">35</Step>
   </Function>
-  <Function ID="40" Type="Chaser" Name="Sweep fast" Path="Spiders">
+  <Function ID="40" Type="Chaser" Name="Sweep fast" Path="Movement">
    <Speed FadeIn="1500" FadeOut="1500" Duration="1500"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
@@ -393,7 +424,7 @@
    <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">32</Step>
    <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">33</Step>
   </Function>
-  <Function ID="41" Type="Chaser" Name="Scissor fast" Path="Spiders">
+  <Function ID="41" Type="Chaser" Name="Scissor fast" Path="Movement">
    <Speed FadeIn="1500" FadeOut="1500" Duration="1500"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
@@ -401,7 +432,7 @@
    <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">34</Step>
    <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">35</Step>
   </Function>
-  <Function ID="42" Type="Chaser" Name="Sweep beat" Path="Spiders">
+  <Function ID="42" Type="Chaser" Name="Sweep beat" Path="Movement">
    <Tempo>Beats</Tempo>
    <Speed FadeIn="1000" FadeOut="1000" Duration="1000"/>
    <Direction>Forward</Direction>
@@ -410,7 +441,7 @@
    <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">32</Step>
    <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">33</Step>
   </Function>
-  <Function ID="43" Type="Chaser" Name="Scissor beat" Path="Spiders">
+  <Function ID="43" Type="Chaser" Name="Scissor beat" Path="Movement">
    <Tempo>Beats</Tempo>
    <Speed FadeIn="1000" FadeOut="1000" Duration="1000"/>
    <Direction>Forward</Direction>
@@ -425,6 +456,7 @@
    <FixtureVal ID="1">5,200</FixtureVal>
    <FixtureVal ID="2">3,200</FixtureVal>
    <FixtureVal ID="3">3,200</FixtureVal>
+   <FixtureVal ID="6">6,200</FixtureVal>
   </Function>
   <Function ID="45" Type="Scene" Name="Beat probe off" Path="Debug">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
@@ -606,6 +638,90 @@
    <Step Number="0">49</Step>
    <Step Number="1">74</Step>
   </Function>
+  <Function ID="76" Type="Scene" Name="Beam on" Path="Spotlight">
+   <Speed FadeIn="500" FadeOut="500" Duration="0"/>
+   <FixtureVal ID="6">5,255</FixtureVal>
+  </Function>
+  <Function ID="77" Type="Scene" Name="Beam white" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">7,8</FixtureVal>
+  </Function>
+  <Function ID="78" Type="Scene" Name="Beam red" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">7,24</FixtureVal>
+  </Function>
+  <Function ID="79" Type="Scene" Name="Beam green" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">7,40</FixtureVal>
+  </Function>
+  <Function ID="80" Type="Scene" Name="Beam blue" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">7,56</FixtureVal>
+  </Function>
+  <Function ID="81" Type="Scene" Name="Beam purple" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">7,72</FixtureVal>
+  </Function>
+  <Function ID="82" Type="Scene" Name="Beam yellow" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">7,88</FixtureVal>
+  </Function>
+  <Function ID="83" Type="Scene" Name="Beam orange" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">7,104</FixtureVal>
+  </Function>
+  <Function ID="84" Type="Scene" Name="Beam cyan" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">7,120</FixtureVal>
+  </Function>
+  <Function ID="85" Type="Scene" Name="Beam colour cycle" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">7,160</FixtureVal>
+  </Function>
+  <Function ID="86" Type="Scene" Name="Gobo open" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">8,8</FixtureVal>
+  </Function>
+  <Function ID="87" Type="Scene" Name="Gobo circle" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">8,24</FixtureVal>
+  </Function>
+  <Function ID="88" Type="Scene" Name="Gobo squiggle" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">8,40</FixtureVal>
+  </Function>
+  <Function ID="89" Type="Scene" Name="Gobo cross" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">8,56</FixtureVal>
+  </Function>
+  <Function ID="90" Type="Scene" Name="Gobo flower" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">8,72</FixtureVal>
+  </Function>
+  <Function ID="91" Type="Scene" Name="Gobo star" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">8,88</FixtureVal>
+  </Function>
+  <Function ID="92" Type="Scene" Name="Gobo galaxy" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">8,104</FixtureVal>
+  </Function>
+  <Function ID="93" Type="Scene" Name="Gobo flower 2" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">8,120</FixtureVal>
+  </Function>
+  <Function ID="94" Type="Scene" Name="Gobo cycle" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">8,160</FixtureVal>
+  </Function>
+  <Function ID="95" Type="Scene" Name="Prism" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">9,110</FixtureVal>
+  </Function>
+  <Function ID="96" Type="Scene" Name="Prism spin" Path="Spotlight">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="6">9,180</FixtureVal>
+  </Function>
   <Monitor DisplayMode="1" ShowLabels="1">
    <ChannelStyle>0</ChannelStyle>
    <ValueStyle>0</ValueStyle>
@@ -615,10 +731,11 @@
    <FxItem ID="1" XPos="4370" YPos="970"/>
    <FxItem ID="2" XPos="1325" YPos="2600"/>
    <FxItem ID="3" XPos="4325" YPos="2600"/>
+   <FxItem ID="6" XPos="2875" YPos="1750"/>
   </Monitor>
  </Engine>
  <VirtualConsole>
-  <Frame Caption="">
+  <Frame Caption="Main">
    <Appearance>
     <FrameStyle>None</FrameStyle>
     <ForegroundColor>Default</ForegroundColor>
@@ -1098,7 +1215,7 @@
      </Level>
     </Slider>
    </Frame>
-   <SoloFrame Caption="Spiders" ID="49">
+   <SoloFrame Caption="Movement" ID="49">
     <WindowState Visible="True" X="710" Y="340" Width="675" Height="275"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
@@ -1316,6 +1433,403 @@
      </Level>
     </Slider>
    </Frame>
+  </Frame>
+  <Frame Caption="Spotlight">
+   <Appearance>
+    <FrameStyle>None</FrameStyle>
+    <ForegroundColor>Default</ForegroundColor>
+    <BackgroundColor>Default</BackgroundColor>
+    <BackgroundImage>None</BackgroundImage>
+    <Font>Default</Font>
+   </Appearance>
+   <Frame Caption="Position" ID="54">
+    <WindowState Visible="True" X="10" Y="10" Width="420" Height="450"/>
+    <Appearance>
+     <FrameStyle>None</FrameStyle>
+     <ForegroundColor>Default</ForegroundColor>
+     <BackgroundColor>Default</BackgroundColor>
+     <BackgroundImage>None</BackgroundImage>
+     <Font>Default</Font>
+    </Appearance>
+    <AllowChildren>True</AllowChildren>
+    <AllowResize>True</AllowResize>
+    <ShowHeader>True</ShowHeader>
+    <ShowEnableButton>False</ShowEnableButton>
+    <Collapsed>False</Collapsed>
+    <Disabled>False</Disabled>
+    <XYPad Caption="Beam position" ID="53" InvertedAppearance="0">
+     <WindowState Visible="True" X="10" Y="40" Width="400" Height="400"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>Default</ForegroundColor>
+      <BackgroundColor>Default</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Fixture ID="6" Head="0"/>
+     <Pan Position="128"/>
+     <Tilt Position="128"/>
+     <Preset ID="16">
+      <Type>Position</Type>
+      <Name>Centre</Name>
+      <X>128</X>
+      <Y>128</Y>
+     </Preset>
+    </XYPad>
+   </Frame>
+   <Frame Caption="Beam" ID="55">
+    <WindowState Visible="True" X="440" Y="10" Width="230" Height="265"/>
+    <Appearance>
+     <FrameStyle>None</FrameStyle>
+     <ForegroundColor>Default</ForegroundColor>
+     <BackgroundColor>Default</BackgroundColor>
+     <BackgroundImage>None</BackgroundImage>
+     <Font>Default</Font>
+    </Appearance>
+    <AllowChildren>True</AllowChildren>
+    <AllowResize>True</AllowResize>
+    <ShowHeader>True</ShowHeader>
+    <ShowEnableButton>False</ShowEnableButton>
+    <Collapsed>False</Collapsed>
+    <Disabled>False</Disabled>
+    <Button Caption="Beam on" ID="51" Icon="">
+     <WindowState Visible="True" X="10" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4278190080</ForegroundColor>
+      <BackgroundColor>4294964637</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="76"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Slider Caption="Beam dim" ID="52" WidgetStyle="Slider" InvertedAppearance="false" CatchValues="true">
+     <WindowState Visible="True" X="130" Y="40" Width="90" Height="210"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>Default</ForegroundColor>
+      <BackgroundColor>Default</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <SliderMode ValueDisplayStyle="Percentage" ClickAndGoType="None" Monitor="false">Submaster</SliderMode>
+     <Level LowLimit="0" HighLimit="255" Value="255">
+     </Level>
+    </Slider>
+   </Frame>
+   <SoloFrame Caption="Beam colour" ID="65">
+    <WindowState Visible="True" X="440" Y="285" Width="355" Height="270"/>
+    <Appearance>
+     <FrameStyle>None</FrameStyle>
+     <ForegroundColor>Default</ForegroundColor>
+     <BackgroundColor>Default</BackgroundColor>
+     <BackgroundImage>None</BackgroundImage>
+     <Font>Default</Font>
+    </Appearance>
+    <AllowChildren>True</AllowChildren>
+    <AllowResize>True</AllowResize>
+    <ShowHeader>True</ShowHeader>
+    <ShowEnableButton>False</ShowEnableButton>
+    <Collapsed>False</Collapsed>
+    <Disabled>False</Disabled>
+   <Mixing>False</Mixing>
+    <Button Caption="Beam white" ID="56" Icon="">
+     <WindowState Visible="True" X="10" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4278190080</ForegroundColor>
+      <BackgroundColor>4294309365</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="77"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Beam red" ID="57" Icon="">
+     <WindowState Visible="True" X="125" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4293212469</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="78"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Beam green" ID="58" Icon="">
+     <WindowState Visible="True" X="240" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4282622023</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="79"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Beam blue" ID="59" Icon="">
+     <WindowState Visible="True" X="10" Y="115" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4280172799</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="80"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Beam purple" ID="60" Icon="">
+     <WindowState Visible="True" X="125" Y="115" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4287505578</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="81"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Beam yellow" ID="61" Icon="">
+     <WindowState Visible="True" X="240" Y="115" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4278190080</ForegroundColor>
+      <BackgroundColor>4294826037</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="82"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Beam orange" ID="62" Icon="">
+     <WindowState Visible="True" X="10" Y="190" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4278190080</ForegroundColor>
+      <BackgroundColor>4294675456</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="83"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Beam cyan" ID="63" Icon="">
+     <WindowState Visible="True" X="125" Y="190" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4278234305</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="84"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Beam colour&#10;cycle" ID="64" Icon="">
+     <WindowState Visible="True" X="240" Y="190" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4286362434</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="85"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+   </SoloFrame>
+   <SoloFrame Caption="Gobo" ID="75">
+    <WindowState Visible="True" X="805" Y="10" Width="355" Height="270"/>
+    <Appearance>
+     <FrameStyle>None</FrameStyle>
+     <ForegroundColor>Default</ForegroundColor>
+     <BackgroundColor>Default</BackgroundColor>
+     <BackgroundImage>None</BackgroundImage>
+     <Font>Default</Font>
+    </Appearance>
+    <AllowChildren>True</AllowChildren>
+    <AllowResize>True</AllowResize>
+    <ShowHeader>True</ShowHeader>
+    <ShowEnableButton>False</ShowEnableButton>
+    <Collapsed>False</Collapsed>
+    <Disabled>False</Disabled>
+   <Mixing>False</Mixing>
+    <Button Caption="Gobo&#10;open" ID="66" Icon="">
+     <WindowState Visible="True" X="10" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4283723386</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="86"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Gobo&#10;circle" ID="67" Icon="">
+     <WindowState Visible="True" X="125" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4283723386</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="87"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Gobo&#10;squiggle" ID="68" Icon="">
+     <WindowState Visible="True" X="240" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4283723386</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="88"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Gobo&#10;cross" ID="69" Icon="">
+     <WindowState Visible="True" X="10" Y="115" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4283723386</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="89"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Gobo&#10;flower" ID="70" Icon="">
+     <WindowState Visible="True" X="125" Y="115" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4283723386</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="90"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Gobo&#10;star" ID="71" Icon="">
+     <WindowState Visible="True" X="240" Y="115" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4283723386</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="91"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Gobo&#10;galaxy" ID="72" Icon="">
+     <WindowState Visible="True" X="10" Y="190" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4283723386</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="92"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Gobo&#10;flower 2" ID="73" Icon="">
+     <WindowState Visible="True" X="125" Y="190" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4283723386</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="93"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Gobo&#10;cycle" ID="74" Icon="">
+     <WindowState Visible="True" X="240" Y="190" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4286362434</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="94"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+   </SoloFrame>
+   <SoloFrame Caption="Prism" ID="78">
+    <WindowState Visible="True" X="805" Y="290" Width="240" Height="120"/>
+    <Appearance>
+     <FrameStyle>None</FrameStyle>
+     <ForegroundColor>Default</ForegroundColor>
+     <BackgroundColor>Default</BackgroundColor>
+     <BackgroundImage>None</BackgroundImage>
+     <Font>Default</Font>
+    </Appearance>
+    <AllowChildren>True</AllowChildren>
+    <AllowResize>True</AllowResize>
+    <ShowHeader>True</ShowHeader>
+    <ShowEnableButton>False</ShowEnableButton>
+    <Collapsed>False</Collapsed>
+    <Disabled>False</Disabled>
+   <Mixing>False</Mixing>
+    <Button Caption="Prism&#10;on" ID="76" Icon="">
+     <WindowState Visible="True" X="10" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4284246976</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="95"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+    <Button Caption="Prism&#10;spin" ID="77" Icon="">
+     <WindowState Visible="True" X="125" Y="40" Width="110" Height="70"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>4294967295</ForegroundColor>
+      <BackgroundColor>4281944491</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Function ID="96"/>
+     <Action>Toggle</Action>
+     <Intensity Adjust="False">100</Intensity>
+    </Button>
+   </SoloFrame>
   </Frame>
   <Properties>
    <Size Width="1600" Height="900"/>
