@@ -1,0 +1,15 @@
+# Stream deck lighting console: the VSD N4 Pro on the Pi's USB drives QLC+
+# through its web API. Waits for the deck if it isn't plugged in.
+[Unit]
+Description=Stream deck lighting console for QLC+
+After=network-online.target qlcplus.service
+
+[Service]
+User=ammar
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /home/ammar/streamdock/console.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

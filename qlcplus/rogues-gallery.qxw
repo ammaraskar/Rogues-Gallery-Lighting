@@ -288,7 +288,7 @@
    <FixtureVal ID="3">2,255,4,150,5,0,6,255,7,0,8,0,9,255,10,0,11,150</FixtureVal>
   </Function>
   <Function ID="26" Type="Chaser" Name="Ping-pong" Path="Chases">
-   <Speed FadeIn="150" FadeOut="150" Duration="700"/>
+   <Speed FadeIn="250" FadeOut="250" Duration="500"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
    <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
@@ -310,7 +310,7 @@
    <FixtureVal ID="3">2,255,4,255,5,0,6,0,7,0,8,0,9,0,10,0,11,255</FixtureVal>
   </Function>
   <Function ID="29" Type="Chaser" Name="Swap" Path="Chases">
-   <Speed FadeIn="1500" FadeOut="1500" Duration="3500"/>
+   <Speed FadeIn="2000" FadeOut="2000" Duration="4000"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
    <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
@@ -361,23 +361,7 @@
    <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">32</Step>
    <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">33</Step>
   </Function>
-  <Function ID="37" Type="Chaser" Name="Sweep med" Path="Spiders">
-   <Speed FadeIn="3000" FadeOut="3000" Duration="3000"/>
-   <Direction>Forward</Direction>
-   <RunOrder>Loop</RunOrder>
-   <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
-   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">32</Step>
-   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">33</Step>
-  </Function>
-  <Function ID="38" Type="Chaser" Name="Sweep fast" Path="Spiders">
-   <Speed FadeIn="1200" FadeOut="1200" Duration="1200"/>
-   <Direction>Forward</Direction>
-   <RunOrder>Loop</RunOrder>
-   <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
-   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">32</Step>
-   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">33</Step>
-  </Function>
-  <Function ID="39" Type="Chaser" Name="Scissor slow" Path="Spiders">
+  <Function ID="37" Type="Chaser" Name="Scissor slow" Path="Spiders">
    <Speed FadeIn="6000" FadeOut="6000" Duration="6000"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
@@ -385,7 +369,15 @@
    <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">34</Step>
    <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">35</Step>
   </Function>
-  <Function ID="40" Type="Chaser" Name="Scissor med" Path="Spiders">
+  <Function ID="38" Type="Chaser" Name="Sweep med" Path="Spiders">
+   <Speed FadeIn="3000" FadeOut="3000" Duration="3000"/>
+   <Direction>Forward</Direction>
+   <RunOrder>Loop</RunOrder>
+   <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">32</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">33</Step>
+  </Function>
+  <Function ID="39" Type="Chaser" Name="Scissor med" Path="Spiders">
    <Speed FadeIn="3000" FadeOut="3000" Duration="3000"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
@@ -393,8 +385,16 @@
    <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">34</Step>
    <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">35</Step>
   </Function>
+  <Function ID="40" Type="Chaser" Name="Sweep fast" Path="Spiders">
+   <Speed FadeIn="1500" FadeOut="1500" Duration="1500"/>
+   <Direction>Forward</Direction>
+   <RunOrder>Loop</RunOrder>
+   <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">32</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">33</Step>
+  </Function>
   <Function ID="41" Type="Chaser" Name="Scissor fast" Path="Spiders">
-   <Speed FadeIn="1200" FadeOut="1200" Duration="1200"/>
+   <Speed FadeIn="1500" FadeOut="1500" Duration="1500"/>
    <Direction>Forward</Direction>
    <RunOrder>Loop</RunOrder>
    <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
@@ -447,10 +447,164 @@
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="5">0,255</FixtureVal>
   </Function>
-  <Function ID="49" Type="Scene" Name="Colour jump" Path="FX">
+  <Function ID="49" Type="Scene" Name="Colour jump PARs" Path="FX">
    <Speed FadeIn="0" FadeOut="0" Duration="0"/>
    <FixtureVal ID="0">0,255,6,125,7,100</FixtureVal>
    <FixtureVal ID="1">0,255,6,125,7,100</FixtureVal>
+  </Function>
+  <Function ID="50" Type="Scene" Name="Spider jump 1" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,255,6,0,7,0,8,0,9,255,10,0,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,255,5,0,6,0,7,0,8,255,9,0,10,0,11,0</FixtureVal>
+  </Function>
+  <Function ID="51" Type="Scene" Name="Spider jump 2" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,255,5,90,6,0,7,0,8,0,9,255,10,200,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,255,5,20,6,100,7,0,8,0,9,255,10,0,11,150</FixtureVal>
+  </Function>
+  <Function ID="52" Type="Scene" Name="Spider jump 3" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,255,5,20,6,100,7,0,8,255,9,0,10,0,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,255,5,90,6,0,7,0,8,0,9,0,10,0,11,255</FixtureVal>
+  </Function>
+  <Function ID="53" Type="Scene" Name="Spider jump 4" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,0,6,0,7,255,8,0,9,0,10,0,11,255</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,200,6,255,7,0,8,0,9,255,10,0,11,150</FixtureVal>
+  </Function>
+  <Function ID="54" Type="Scene" Name="Spider jump 5" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,200,6,255,7,0,8,0,9,255,10,0,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,255,5,0,6,0,7,0,8,0,9,0,10,255,11,0</FixtureVal>
+  </Function>
+  <Function ID="55" Type="Scene" Name="Spider jump 6" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,255,5,0,6,0,7,0,8,255,9,0,10,0,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,255,5,20,6,100,7,0,8,0,9,255,10,0,11,0</FixtureVal>
+  </Function>
+  <Function ID="56" Type="Scene" Name="Spider jump 7" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,200,6,255,7,0,8,0,9,100,10,20,11,255</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,0,6,0,7,255,8,0,9,255,10,0,11,150</FixtureVal>
+  </Function>
+  <Function ID="57" Type="Scene" Name="Spider jump 8" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,0,6,0,7,255,8,0,9,0,10,255,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,255,5,0,6,0,7,0,8,0,9,255,10,200,11,0</FixtureVal>
+  </Function>
+  <Function ID="58" Type="Scene" Name="Spider jump 9" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,255,5,90,6,0,7,0,8,255,9,0,10,0,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,150,5,0,6,255,7,0,8,0,9,0,10,255,11,0</FixtureVal>
+  </Function>
+  <Function ID="59" Type="Scene" Name="Spider jump 10" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,0,6,255,7,0,8,0,9,0,10,255,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,0,6,0,7,255,8,0,9,255,10,200,11,0</FixtureVal>
+  </Function>
+  <Function ID="60" Type="Scene" Name="Spider jump 11" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,255,6,0,7,0,8,255,9,0,10,0,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,0,6,255,7,0,8,0,9,100,10,20,11,255</FixtureVal>
+  </Function>
+  <Function ID="61" Type="Scene" Name="Spider jump 12" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,255,5,90,6,0,7,0,8,0,9,255,10,200,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,150,5,0,6,255,7,0,8,0,9,255,10,0,11,0</FixtureVal>
+  </Function>
+  <Function ID="62" Type="Scene" Name="Spider jump 13" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,255,5,20,6,100,7,0,8,0,9,0,10,255,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,200,6,255,7,0,8,0,9,0,10,0,11,255</FixtureVal>
+  </Function>
+  <Function ID="63" Type="Scene" Name="Spider jump 14" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,0,6,0,7,255,8,0,9,0,10,0,11,255</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,255,6,0,7,0,8,0,9,255,10,0,11,0</FixtureVal>
+  </Function>
+  <Function ID="64" Type="Scene" Name="Spider jump 15" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,255,5,20,6,100,7,0,8,0,9,255,10,0,11,150</FixtureVal>
+   <FixtureVal ID="3">2,255,4,255,5,90,6,0,7,0,8,255,9,0,10,0,11,0</FixtureVal>
+  </Function>
+  <Function ID="65" Type="Scene" Name="Spider jump 16" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,200,6,255,7,0,8,255,9,0,10,0,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,0,6,255,7,0,8,0,9,0,10,255,11,0</FixtureVal>
+  </Function>
+  <Function ID="66" Type="Scene" Name="Spider jump 17" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,150,5,0,6,255,7,0,8,0,9,255,10,200,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,255,6,0,7,0,8,0,9,255,10,0,11,0</FixtureVal>
+  </Function>
+  <Function ID="67" Type="Scene" Name="Spider jump 18" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,255,6,0,7,0,8,0,9,255,10,0,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,255,5,20,6,100,7,0,8,0,9,0,10,90,11,255</FixtureVal>
+  </Function>
+  <Function ID="68" Type="Scene" Name="Spider jump 19" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,255,5,20,6,100,7,0,8,0,9,0,10,0,11,255</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,200,6,255,7,0,8,0,9,0,10,255,11,0</FixtureVal>
+  </Function>
+  <Function ID="69" Type="Scene" Name="Spider jump 20" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,200,6,255,7,0,8,0,9,255,10,0,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,0,6,0,7,255,8,0,9,255,10,0,11,150</FixtureVal>
+  </Function>
+  <Function ID="70" Type="Scene" Name="Spider jump 21" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,150,5,0,6,255,7,0,8,0,9,255,10,200,11,0</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,255,6,0,7,0,8,0,9,0,10,0,11,255</FixtureVal>
+  </Function>
+  <Function ID="71" Type="Scene" Name="Spider jump 22" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,200,6,255,7,0,8,0,9,255,10,0,11,150</FixtureVal>
+   <FixtureVal ID="3">2,255,4,255,5,90,6,0,7,0,8,0,9,255,10,0,11,0</FixtureVal>
+  </Function>
+  <Function ID="72" Type="Scene" Name="Spider jump 23" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,0,5,0,6,255,7,0,8,0,9,0,10,0,11,255</FixtureVal>
+   <FixtureVal ID="3">2,255,4,150,5,0,6,255,7,0,8,0,9,100,10,20,11,255</FixtureVal>
+  </Function>
+  <Function ID="73" Type="Scene" Name="Spider jump 24" Path="Chase steps">
+   <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+   <FixtureVal ID="2">2,255,4,255,5,0,6,0,7,0,8,0,9,100,10,20,11,255</FixtureVal>
+   <FixtureVal ID="3">2,255,4,0,5,255,6,0,7,0,8,0,9,0,10,90,11,255</FixtureVal>
+  </Function>
+  <Function ID="74" Type="Chaser" Name="Colour jump spiders" Path="FX">
+   <Speed FadeIn="0" FadeOut="0" Duration="500"/>
+   <Direction>Forward</Direction>
+   <RunOrder>Loop</RunOrder>
+   <SpeedModes FadeIn="Common" FadeOut="Common" Duration="Common"/>
+   <Step Number="0" FadeIn="0" Hold="0" FadeOut="0">50</Step>
+   <Step Number="1" FadeIn="0" Hold="0" FadeOut="0">51</Step>
+   <Step Number="2" FadeIn="0" Hold="0" FadeOut="0">52</Step>
+   <Step Number="3" FadeIn="0" Hold="0" FadeOut="0">53</Step>
+   <Step Number="4" FadeIn="0" Hold="0" FadeOut="0">54</Step>
+   <Step Number="5" FadeIn="0" Hold="0" FadeOut="0">55</Step>
+   <Step Number="6" FadeIn="0" Hold="0" FadeOut="0">56</Step>
+   <Step Number="7" FadeIn="0" Hold="0" FadeOut="0">57</Step>
+   <Step Number="8" FadeIn="0" Hold="0" FadeOut="0">58</Step>
+   <Step Number="9" FadeIn="0" Hold="0" FadeOut="0">59</Step>
+   <Step Number="10" FadeIn="0" Hold="0" FadeOut="0">60</Step>
+   <Step Number="11" FadeIn="0" Hold="0" FadeOut="0">61</Step>
+   <Step Number="12" FadeIn="0" Hold="0" FadeOut="0">62</Step>
+   <Step Number="13" FadeIn="0" Hold="0" FadeOut="0">63</Step>
+   <Step Number="14" FadeIn="0" Hold="0" FadeOut="0">64</Step>
+   <Step Number="15" FadeIn="0" Hold="0" FadeOut="0">65</Step>
+   <Step Number="16" FadeIn="0" Hold="0" FadeOut="0">66</Step>
+   <Step Number="17" FadeIn="0" Hold="0" FadeOut="0">67</Step>
+   <Step Number="18" FadeIn="0" Hold="0" FadeOut="0">68</Step>
+   <Step Number="19" FadeIn="0" Hold="0" FadeOut="0">69</Step>
+   <Step Number="20" FadeIn="0" Hold="0" FadeOut="0">70</Step>
+   <Step Number="21" FadeIn="0" Hold="0" FadeOut="0">71</Step>
+   <Step Number="22" FadeIn="0" Hold="0" FadeOut="0">72</Step>
+   <Step Number="23" FadeIn="0" Hold="0" FadeOut="0">73</Step>
+  </Function>
+  <Function ID="75" Type="Collection" Name="Colour jump" Path="FX">
+   <Step Number="0">49</Step>
+   <Step Number="1">74</Step>
   </Function>
   <Monitor DisplayMode="1" ShowLabels="1">
    <ChannelStyle>0</ChannelStyle>
@@ -472,7 +626,7 @@
     <BackgroundImage>None</BackgroundImage>
     <Font>Default</Font>
    </Appearance>
-   <SoloFrame Caption="House &amp; looks (one at a time)" ID="39">
+   <SoloFrame Caption="House &amp; looks (one at a time)" ID="43">
     <WindowState Visible="True" X="10" Y="10" Width="1410" Height="320"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
@@ -488,7 +642,7 @@
     <Collapsed>False</Collapsed>
     <Disabled>False</Disabled>
    <Mixing>False</Mixing>
-   <Frame Caption="House" ID="37">
+   <Frame Caption="House" ID="41">
     <WindowState Visible="True" X="10" Y="40" Width="345" Height="270"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
@@ -582,7 +736,7 @@
      </Level>
     </Slider>
    </Frame>
-   <Frame Caption="Looks" ID="38">
+   <Frame Caption="Looks" ID="42">
     <WindowState Visible="True" X="365" Y="40" Width="1035" Height="260"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
@@ -794,8 +948,8 @@
     </Slider>
    </Frame>
    </SoloFrame>
-   <Frame Caption="FX" ID="40">
-    <WindowState Visible="True" X="10" Y="340" Width="590" Height="125"/>
+   <Frame Caption="FX" ID="44">
+    <WindowState Visible="True" X="10" Y="340" Width="690" Height="265"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
      <ForegroundColor>Default</ForegroundColor>
@@ -831,7 +985,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="49"/>
+     <Function ID="75"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -873,9 +1027,22 @@
      <Action>StopAll</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
+    <Slider Caption="FX master" ID="37" WidgetStyle="Slider" InvertedAppearance="false" CatchValues="true">
+     <WindowState Visible="True" X="590" Y="40" Width="90" Height="210"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>Default</ForegroundColor>
+      <BackgroundColor>Default</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <SliderMode ValueDisplayStyle="Percentage" ClickAndGoType="None" Monitor="false">Submaster</SliderMode>
+     <Level LowLimit="0" HighLimit="255" Value="255">
+     </Level>
+    </Slider>
    </Frame>
-   <Frame Caption="Colour picker" ID="42">
-    <WindowState Visible="True" X="10" Y="475" Width="240" Height="230"/>
+   <Frame Caption="Colour picker" ID="46">
+    <WindowState Visible="True" X="10" Y="615" Width="240" Height="230"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
      <ForegroundColor>Default</ForegroundColor>
@@ -889,7 +1056,7 @@
     <ShowEnableButton>False</ShowEnableButton>
     <Collapsed>False</Collapsed>
     <Disabled>False</Disabled>
-    <Matrix Caption="Custom colour picker" ID="41">
+    <Matrix Caption="Custom colour picker" ID="45">
      <WindowState Visible="True" X="10" Y="40" Width="220" Height="180"/>
      <Appearance>
       <FrameStyle>None</FrameStyle>
@@ -902,8 +1069,8 @@
      <Visibility>11</Visibility>
     </Matrix>
    </Frame>
-   <Frame Caption="Grand master" ID="44">
-    <WindowState Visible="True" X="260" Y="475" Width="110" Height="230"/>
+   <Frame Caption="Grand master" ID="48">
+    <WindowState Visible="True" X="260" Y="615" Width="110" Height="230"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
      <ForegroundColor>Default</ForegroundColor>
@@ -917,7 +1084,7 @@
     <ShowEnableButton>False</ShowEnableButton>
     <Collapsed>False</Collapsed>
     <Disabled>False</Disabled>
-    <Slider Caption="GM" ID="43" WidgetStyle="Slider" InvertedAppearance="false" CatchValues="true">
+    <Slider Caption="GM" ID="47" WidgetStyle="Slider" InvertedAppearance="false" CatchValues="true">
      <WindowState Visible="True" X="10" Y="40" Width="90" Height="180"/>
      <Appearance>
       <FrameStyle>None</FrameStyle>
@@ -931,8 +1098,8 @@
      </Level>
     </Slider>
    </Frame>
-   <SoloFrame Caption="Spiders" ID="45">
-    <WindowState Visible="True" X="610" Y="340" Width="675" Height="275"/>
+   <SoloFrame Caption="Spiders" ID="49">
+    <WindowState Visible="True" X="710" Y="340" Width="675" Height="275"/>
     <Appearance>
      <FrameStyle>None</FrameStyle>
      <ForegroundColor>Default</ForegroundColor>
@@ -969,7 +1136,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="39"/>
+     <Function ID="37"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -982,7 +1149,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="37"/>
+     <Function ID="38"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -995,7 +1162,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="40"/>
+     <Function ID="39"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -1008,7 +1175,7 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Function ID="38"/>
+     <Function ID="40"/>
      <Action>Toggle</Action>
      <Intensity Adjust="False">100</Intensity>
     </Button>
@@ -1082,6 +1249,73 @@
      </Level>
     </Slider>
    </SoloFrame>
+   <Frame Caption="Speed" ID="50">
+    <WindowState Visible="True" X="710" Y="625" Width="530" Height="265"/>
+    <Appearance>
+     <FrameStyle>None</FrameStyle>
+     <ForegroundColor>Default</ForegroundColor>
+     <BackgroundColor>Default</BackgroundColor>
+     <BackgroundImage>None</BackgroundImage>
+     <Font>Default</Font>
+    </Appearance>
+    <AllowChildren>True</AllowChildren>
+    <AllowResize>True</AllowResize>
+    <ShowHeader>True</ShowHeader>
+    <ShowEnableButton>False</ShowEnableButton>
+    <Collapsed>False</Collapsed>
+    <Disabled>False</Disabled>
+    <SpeedDial Caption="Colour speed" ID="38">
+     <WindowState Visible="True" X="10" Y="40" Width="200" Height="210"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>Default</ForegroundColor>
+      <BackgroundColor>Default</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Visibility>99</Visibility>
+     <Time>4000</Time>
+     <AbsoluteValue Minimum="100" Maximum="60000"/>
+     <Function FadeIn="5" FadeOut="5" Duration="6">22</Function>
+     <Function FadeIn="2" FadeOut="2" Duration="3">26</Function>
+     <Function FadeIn="5" FadeOut="5" Duration="6">29</Function>
+     <Function FadeIn="1" FadeOut="1" Duration="3">74</Function>
+    </SpeedDial>
+    <SpeedDial Caption="Move speed" ID="39">
+     <WindowState Visible="True" X="220" Y="40" Width="200" Height="210"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>Default</ForegroundColor>
+      <BackgroundColor>Default</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <Visibility>99</Visibility>
+     <Time>3000</Time>
+     <AbsoluteValue Minimum="100" Maximum="60000"/>
+     <Function FadeIn="7" FadeOut="7" Duration="7">36</Function>
+     <Function FadeIn="7" FadeOut="7" Duration="7">37</Function>
+     <Function FadeIn="6" FadeOut="6" Duration="6">38</Function>
+     <Function FadeIn="6" FadeOut="6" Duration="6">39</Function>
+     <Function FadeIn="5" FadeOut="5" Duration="5">40</Function>
+     <Function FadeIn="5" FadeOut="5" Duration="5">41</Function>
+    </SpeedDial>
+    <Slider Caption="Jump speed" ID="40" WidgetStyle="Slider" InvertedAppearance="false" CatchValues="true">
+     <WindowState Visible="True" X="430" Y="40" Width="90" Height="210"/>
+     <Appearance>
+      <FrameStyle>None</FrameStyle>
+      <ForegroundColor>Default</ForegroundColor>
+      <BackgroundColor>Default</BackgroundColor>
+      <BackgroundImage>None</BackgroundImage>
+      <Font>Default</Font>
+     </Appearance>
+     <SliderMode ValueDisplayStyle="Percentage" ClickAndGoType="None" Monitor="true">Level</SliderMode>
+     <Level LowLimit="0" HighLimit="255" Value="100">
+      <Channel Fixture="0">7</Channel>
+      <Channel Fixture="1">7</Channel>
+     </Level>
+    </Slider>
+   </Frame>
   </Frame>
   <Properties>
    <Size Width="1600" Height="900"/>

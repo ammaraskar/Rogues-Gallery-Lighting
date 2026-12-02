@@ -1,0 +1,2 @@
+# VSD / Mirabox StreamDock N4 Pro: let the plugdev group open its hidraw nodes.
+KERNEL=="hidraw*", ATTRS{idVendor}=="5548", ATTRS{idProduct}=="1023", MODE="0660", GROUP="plugdev", TAG+="uaccess"

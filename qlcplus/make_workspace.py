@@ -1,4 +1,5 @@
 """Generate the Rogue's Gallery QLC+ starter workspace (fixtures + scenes + virtual console)."""
+import random
 import sys
 from xml.sax.saxutils import escape, quoteattr
 
@@ -92,6 +93,16 @@ def chaser(name, steps, path, fade, duration, beats=False):
     return i
 
 
+def collection(name, members, path):
+    """Runs all member functions together while it's on."""
+    i = fid()
+    body = "".join(f'   <Step Number="{n}">{m}</Step>\n' for n, m in enumerate(members))
+    functions.append(
+        f'  <Function ID="{i}" Type="Collection" Name={quoteattr(name)} Path={quoteattr(path)}>\n{body}  </Function>\n'
+    )
+    return i
+
+
 def merge(*dicts):
     out = {}
     for d in dicts:
@@ -122,21 +133,44 @@ split = lambda l, r: merge(colour(C[l], LEFT), colour(C[r], RIGHT))
 red_blue = scene("L red / R blue", split("Red", "Blue"), "Split", LOOK_FADE)
 purple_cyan = scene("L purple / R cyan", split("Purple", "Cyan"), "Split", LOOK_FADE)
 
+# --- Speed dials ---
+# Two Speed Dial widgets (frame "Speed") set the time of the timed chases, as
+# multiples of the dial's time, so turning a dial keeps each chase's character.
+# The stream deck (stream-deck-controller/console.py) turns them from its knobs.
+# Each entry: function -> (fade multiplier, duration multiplier). The chases'
+# own times below are the dial default times the multipliers, so nothing
+# changes until a dial is turned.
+MULT = {0: 1, 1 / 16: 2,1 / 8: 3, 1 / 4: 4, 1 / 2: 5, 1: 6, 2: 7, 4: 8}  # VCSpeedDial::SpeedMultiplier
+COLOUR_SPEED_MS, MOVE_SPEED_MS = 4000, 3000
+colour_dial, move_dial = {}, {}
+
+
+def timed(dial, base, fade_x, dur_x):
+    """(fade ms, duration ms) for a dial-controlled chase, and remember its multipliers."""
+    def attach(f):
+        dial[f] = (fade_x, dur_x)
+        return f
+    return int(base * fade_x), int(base * dur_x), attach
+
+
 # --- Chases ---
 # Chase steps must be their own scenes, never ones a console button also triggers:
 # when a step starts, that button lights up and its solo frame stops everything
 # else, including the chase itself.
 step = lambda name, values: scene(name, values, "Chase steps")
 rainbow_steps = {n: step(f"Rainbow {n}", colour(C[n])) for n in ["Red", "Amber", "Green", "Cyan", "Blue", "Purple", "Pink"]}
-rainbow = chaser("Rainbow", list(rainbow_steps.values()), "Chases", 2000, 4000)
+fade, dur, attach = timed(colour_dial, COLOUR_SPEED_MS, 1 / 2, 1)
+rainbow = attach(chaser("Rainbow", list(rainbow_steps.values()), "Chases", fade, dur))
 # A new colour on every detected beat (1/8-beat fade), ordered for contrast.
 beat_colours = chaser(
     "Beat colours",
     [rainbow_steps[n] for n in ["Red", "Blue", "Green", "Purple", "Amber", "Cyan", "Pink"]],
     "Chases", 125, 1000, beats=True,
 )
-pingpong = chaser("Ping-pong", [step("Left purple", colour(C["Purple"], LEFT)), step("Right purple", colour(C["Purple"], RIGHT))], "Chases", 150, 700)
-swap = chaser("Swap", [step("Swap L red / R blue", split("Red", "Blue")), step("Swap L blue / R red", split("Blue", "Red"))], "Chases", 1500, 3500)
+fade, dur, attach = timed(colour_dial, COLOUR_SPEED_MS, 1 / 16, 1 / 8)
+pingpong = attach(chaser("Ping-pong", [step("Left purple", colour(C["Purple"], LEFT)), step("Right purple", colour(C["Purple"], RIGHT))], "Chases", fade, dur))
+fade, dur, attach = timed(colour_dial, COLOUR_SPEED_MS, 1 / 2, 1)
+swap = attach(chaser("Swap", [step("Swap L red / R blue", split("Red", "Blue")), step("Swap L blue / R red", split("Blue", "Red"))], "Chases", fade, dur))
 
 # --- Custom colour (any RGB, set from the NSPanel wall controller) ---
 # An RGB matrix (plain colour) over every head sets R/G/B; its colour is set
@@ -170,12 +204,16 @@ LO, HI = 40, 215
 tilt = lambda r1, r2: {f: {0: r1, 1: r2} for f in SPIDERS}
 sweep_steps = [scene("Tilt low", tilt(LO, LO), "Spiders"), scene("Tilt high", tilt(HI, HI), "Spiders")]
 scissor_steps = [scene("Scissor A", tilt(LO, HI), "Spiders"), scene("Scissor B", tilt(HI, LO), "Spiders")]
-# One chaser per speed: the web console can't show QLC+'s Speed Dial widget, so
-# speed is picked with buttons instead. Value = ms per pass (fade = whole step,
-# so the heads never stop moving).
-SPEEDS = {"slow": 6000, "med": 3000, "fast": 1200}
-sweeps = {s: chaser(f"Sweep {s}", sweep_steps, "Spiders", ms, ms) for s, ms in SPEEDS.items()}
-scissors = {s: chaser(f"Scissor {s}", scissor_steps, "Spiders", ms, ms) for s, ms in SPEEDS.items()}
+# One chaser per speed, so speed can be picked with buttons. The "Move speed"
+# dial scales all of them together (slow = 2x the dial time, med = 1x, fast =
+# 1/2x). Fade = the whole step, so the heads never stop moving.
+SPEEDS = {"slow": 2, "med": 1, "fast": 1 / 2}
+sweeps, scissors = {}, {}
+for s, x in SPEEDS.items():
+    fade, dur, attach = timed(move_dial, MOVE_SPEED_MS, x, x)
+    sweeps[s] = attach(chaser(f"Sweep {s}", sweep_steps, "Spiders", fade, dur))
+    fade, dur, attach = timed(move_dial, MOVE_SPEED_MS, x, x)
+    scissors[s] = attach(chaser(f"Scissor {s}", scissor_steps, "Spiders", fade, dur))
 # Beat-synced: glide the whole step (fade = duration = 1 beat), so the heads
 # reverse on every detected beat. Fast tempos may outrun the tilt motors, which
 # just shortens the swing.
@@ -194,7 +232,30 @@ auto_flag = scene("Music reactive", {AUTOFLAG: {0: 255}}, "Auto")
 # fading ch6 would pass through the High CRI / fixed-colour ranges. ch6 is forced
 # HTP, so this overrides any look or house setting while it's on.
 JUMP_SPEED = 100  # 0 slow .. 255 fast, untuned
-colour_jump = scene("Colour jump", {f: {0: 255, 6: 125, 7: JUMP_SPEED} for f in PARS}, "FX")
+par_jump = scene("Colour jump PARs", {f: {0: 255, 6: 125, 7: JUMP_SPEED} for f in PARS}, "FX")
+# The spiders have no built-in colour jump, so chase random colours on them: each
+# row of each spider gets its own colour per step, hard cuts. The steps are
+# random but play in a fixed loop, so every row changes colour on every step
+# (QLC+'s Random order could repeat one). Seeded so regenerating doesn't reshuffle.
+# Speed follows the "Colour speed" dial (1/8 of it, 500 ms by default), like the
+# PARs' jump speed does from the stream deck.
+SPIDER_JUMP_STEPS = 24
+spider_row = lambda row, r, g, b, w: {4: r, 5: g, 6: b, 7: w} if row == 1 else {8: w, 9: b, 10: g, 11: r}
+_rng = random.Random(1)
+_jump_palette = [C[n] for n in ["Red", "Amber", "Green", "Cyan", "Blue", "Purple", "Pink", "White"]]
+_picks = []
+while len(_picks) < SPIDER_JUMP_STEPS:
+    pick = _rng.sample(_jump_palette, 4)  # 4 rows, 4 different colours
+    nxt = [_picks[0]] if len(_picks) == SPIDER_JUMP_STEPS - 1 else []  # loop wraps to step 1
+    if all(all(a != b for a, b in zip(pick, other)) for other in _picks[-1:] + nxt):
+        _picks.append(pick)
+_jump_steps = [
+    step(f"Spider jump {n + 1}", {f: {2: 255, **spider_row(1, *p[2 * k]), **spider_row(2, *p[2 * k + 1])} for k, f in enumerate(SPIDERS)})
+    for n, p in enumerate(_picks)
+]
+fade, dur, attach = timed(colour_dial, COLOUR_SPEED_MS, 0, 1 / 8)
+spider_jump = attach(chaser("Colour jump spiders", _jump_steps, "FX", fade, dur))
+colour_jump = collection("Colour jump", [par_jump, spider_jump], "FX")
 
 # ---------------- Virtual console ----------------
 _next_wid = 0
@@ -315,8 +376,41 @@ fx = [
     # Caption must match MUSIC_BUTTON in auto-looks/auto_looks.py (newlines -> spaces).
     button("Music Reactive\n(may strobe)", col(3), row(0), auto_flag, bg=0x7E57C2),
     button("All off", col(4), row(0), action="StopAll", bg=0x212121),
+    # Dims the FX above like "Master" dims the looks. The stream deck's
+    # brightness knob moves both together.
+    slider("FX master", col(5) + 5, TOP, "Submaster", 255, h=SHORT_SLIDER),
 ]
-fx_w = col(5) + 5
+fx_w, fx_h = col(5) + 5 + 90 + 10, TOP + SHORT_SLIDER + 15
+
+
+def speed_dial(caption, x, y, functions, time_ms, w=200, h=SHORT_SLIDER):
+    # Visibility 99 = +/- buttons, dial, seconds, milliseconds.
+    funcs = "".join(
+        f'     <Function FadeIn="{MULT[fx]}" FadeOut="{MULT[fx]}" Duration="{MULT[dx]}">{f}</Function>\n'
+        for f, (fx, dx) in functions.items()
+    )
+    return (
+        f'    <SpeedDial Caption={quoteattr(caption)} ID="{wid()}">\n'
+        f'     <WindowState Visible="True" X="{x}" Y="{y}" Width="{w}" Height="{h}"/>\n'
+        + appearance(indent="     ")
+        + f"     <Visibility>99</Visibility>\n     <Time>{time_ms}</Time>\n"
+        f'     <AbsoluteValue Minimum="100" Maximum="60000"/>\n'
+        + funcs
+        + "    </SpeedDial>\n"
+    )
+
+
+# Not in the FX frame: its submaster would scale this level too.
+speed = [
+    speed_dial("Colour speed", 10, TOP, colour_dial, COLOUR_SPEED_MS),
+    speed_dial("Move speed", 220, TOP, move_dial, MOVE_SPEED_MS),
+    # The PARs' built-in colour jump speed (ch7). A monitored slider takes over
+    # (overrides) the channel when moved, which would also break the High CRI
+    # colour temperature on ch7, so the stream deck releases it when Colour jump
+    # stops. Don't leave it moved from the web console.
+    slider("Jump speed", 430, TOP, "Level", JUMP_SPEED, [(PAR_L, 7), (PAR_R, 7)], h=SHORT_SLIDER, monitor=True),
+]
+speed_w, speed_h = 430 + 90 + 10, TOP + SHORT_SLIDER + 15
 
 # House and Looks share one solo frame so a look replaces the house setting (and
 # vice versa). They can't layer: house puts the PARs in High CRI mode via the
@@ -344,16 +438,17 @@ def animation(caption, x, y, function, w=220, h=180):
 
 vc = (
     frame("SoloFrame", "House & looks (one at a time)", 10, 10, lights_w, lights_h, lights)
-    + frame("Frame", "FX", 10, row2_y, fx_w, 125, fx)
+    + frame("Frame", "FX", 10, row2_y, fx_w, fx_h, fx)
     # Outside the solo frame (see custom_matrix).
-    + frame("Frame", "Colour picker", 10, row2_y + 135, 240, 230,
+    + frame("Frame", "Colour picker", 10, row2_y + fx_h + 10, 240, 230,
             [animation("Custom colour picker", 10, TOP, custom_matrix)])
     # Music mode's brightness on the NSPanel (caption "GM"): auto-looks' looks come
     # from several frames, so no submaster covers them. The panel resets it to
     # 100% whenever music mode is off.
-    + frame("Frame", "Grand master", 260, row2_y + 135, 110, 230,
+    + frame("Frame", "Grand master", 260, row2_y + fx_h + 10, 110, 230,
             [slider("GM", 10, TOP, "GrandMaster", 255, h=180)])
     + frame("SoloFrame", "Spiders", 10 + fx_w + 10, row2_y, spiders_w, spiders_h, spiders)
+    + frame("Frame", "Speed", 10 + fx_w + 10, row2_y + spiders_h + 10, speed_w, speed_h, speed)
 )
 
 fixtures = [  # (manufacturer, model, mode, id, name, universe, address, channels)

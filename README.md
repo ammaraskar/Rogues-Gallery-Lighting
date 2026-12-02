@@ -132,6 +132,7 @@ and `sudo systemctl restart qlcplus`.
 * 2× [Betopper LPC120 120W RGBW Par](#betopper-lpc120-120w-rgbw-par)
 * 2× [Betopper LM30A 8x3W RGBW Mini Spider Moving Head](#betopper-lm30a-8x3w-rgbw-mini-spider-moving-head)
 * 1× [Sonoff NSPanel (US)](#sonoff-nspanel-us): wall controller
+* 1× [VSD N4 Pro stream deck](#vsd-n4-pro-stream-deck): hands-on console for a DJ
 
 ### PKnight CR041R MK II
 
@@ -235,3 +236,12 @@ to QLC+ on the Pi over its web API.
 * Either hardware button: lights off → Warm; on → All off.
 * Screen: Warm / Neutral (High CRI, dimmable via the slider), Music (auto-looks),
   colour strip and brightness slider.
+
+### VSD N4 Pro stream deck
+
+10 LCD keys, a 4-panel touch bar and 4 push-knobs with RGB rings, plugged into
+the Pi's USB. Its `streamdock-console` service drives QLC+ over the web API:
+looks, colour and movement speeds, brightness, strobe and music mode. The layout
+and setup are in [stream-deck-controller](stream-deck-controller/README.md), and
+the USB protocol notes are in
+[stream-deck-controller/reverse-engineering](stream-deck-controller/reverse-engineering/README.md).
