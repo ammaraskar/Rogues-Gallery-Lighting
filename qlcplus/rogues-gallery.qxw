@@ -1486,7 +1486,10 @@
       <BackgroundImage>None</BackgroundImage>
       <Font>Default</Font>
      </Appearance>
-     <Fixture ID="6" Head="0"/>
+     <Fixture ID="6" Head="0">
+      <Axis ID="X" LowLimit="0.000000" HighLimit="1.000000" Reverse="False"/>
+      <Axis ID="Y" LowLimit="0.166674" HighLimit="0.500008" Reverse="False"/>
+     </Fixture>
      <Pan Position="128"/>
      <Tilt Position="128"/>
      <Preset ID="16">

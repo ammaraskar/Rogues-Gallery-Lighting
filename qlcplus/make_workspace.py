@@ -230,7 +230,8 @@ LO, HI = 40, 215
 tilt = lambda r1, r2: {f: {0: r1, 1: r2} for f in SPIDERS}
 # Beam: ch0 pan (540 deg, ~2.1 deg per step), ch2 tilt (270 deg). Sweep pans it
 # side to side; scissor swings it corner to corner. UNTUNED: set these once the
-# beam is hung (try them from the Spotlight page's XY pad, same 0-255 scale).
+# beam is hung. These are DMX values, not Spotlight XY pad positions (the pad
+# spans less than the full range, see BEAM_PAD_*).
 BEAM_PAN_L, BEAM_PAN_R = 114, 142  # 128 +/- ~30 deg
 BEAM_TILT_LO, BEAM_TILT_HI = 80, 110
 beam_at = lambda pan, t: {BEAM: {0: pan, 2: t}}
@@ -496,7 +497,25 @@ vc = (
 # The XY pad aims the beam (pan/tilt, 16-bit). It only writes when moved, and a
 # running movement chase overrides it; when the chase stops, the beam goes back
 # to where the pad was left.
-def xy_pad(caption, x, y, fixture, presets, w=400, h=400):
+# The pad spans only part of the beam's reach, so a drag moves it less. Each is
+# (pad left/top edge, pad right/bottom edge) as 16-bit pan/tilt; QLC+ maps the
+# pad linearly between them (reversed if the first is larger).
+# Tilt: the beam hangs from the ceiling, so only one side from straight down
+# (tilt 128, mid of 270 deg) out to horizontal is useful; full pan reaches every
+# direction from that side. Top of the pad = horizontal, bottom = straight down.
+# Pan stays full until someone in the room measures where the stage is: aim at
+# its corners and narrow BEAM_PAD_PAN (and BEAM_PAD_TILT) to just past them.
+TILT_DOWN, TILT_PER_DEG = 128 << 8, 65535 / 270
+BEAM_PAD_PAN = (0, 65535)
+BEAM_PAD_TILT = (round(TILT_DOWN - 90 * TILT_PER_DEG), TILT_DOWN)
+
+
+def xy_pad(caption, x, y, fixture, presets, pan=(0, 65535), tilt=(0, 65535), w=400, h=400):
+    def axis(name, edges):
+        lo, hi = sorted(edges)
+        return (f'      <Axis ID="{name}" LowLimit="{lo / 65535:.6f}" HighLimit="{hi / 65535:.6f}"'
+                f' Reverse="{"True" if edges[0] > edges[1] else "False"}"/>\n')
+
     pre = "".join(
         f'     <Preset ID="{16 + n}">\n      <Type>Position</Type>\n      <Name>{escape(name)}</Name>\n'
         f"      <X>{px}</X>\n      <Y>{py}</Y>\n     </Preset>\n"
@@ -506,7 +525,7 @@ def xy_pad(caption, x, y, fixture, presets, w=400, h=400):
         f'    <XYPad Caption={quoteattr(caption)} ID="{wid()}" InvertedAppearance="0">\n'
         f'     <WindowState Visible="True" X="{x}" Y="{y}" Width="{w}" Height="{h}"/>\n'
         + appearance(indent="     ")
-        + f'     <Fixture ID="{fixture}" Head="0"/>\n'
+        + f'     <Fixture ID="{fixture}" Head="0">\n{axis("X", pan)}{axis("Y", tilt)}     </Fixture>\n'
         '     <Pan Position="128"/>\n     <Tilt Position="128"/>\n'
         + pre
         + "    </XYPad>\n"
@@ -538,7 +557,7 @@ colour_y = 10 + spot_beam_h + 10
 gobo_x = spot_x + grid_w(3) + 10
 spot_page = (
     frame("Frame", "Position", 10, 10, spot_pos_w, spot_pos_h,
-          [xy_pad("Beam position", 10, TOP, BEAM, [("Centre", 128, 128)], pad_w, pad_h)])
+          [xy_pad("Beam position", 10, TOP, BEAM, [("Centre", 128, 128)], BEAM_PAD_PAN, BEAM_PAD_TILT, pad_w, pad_h)])
     # The dim submaster only dims "Beam on", so it sits in a frame of its own.
     + frame("Frame", "Beam", spot_x, 10, spot_beam_w, spot_beam_h, spot_beam)
     + frame("SoloFrame", "Beam colour", spot_x, colour_y, grid_w(3), grid_h(len(beam_colours), 3), grid(beam_colours, 3))
